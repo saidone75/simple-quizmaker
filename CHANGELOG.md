@@ -11,23 +11,30 @@ in **Non rilasciato**.
 
 ## [Non rilasciato]
 
+## [1.4.1] - 2026-12-13
+
 ### Aggiunto
 
+- QR code per accedere al sito dalla pagina di login studenti, apribile e richiudibile cliccando sul coniglio.
 - URL brevi persistenti per i quiz anonimi, usati anche nei QR code. Servizio riutilizzabile per percorsi interni generici, con alfabeto e lunghezza configurabili (default: 8 lettere minuscole); mantenuti i link precedenti e le regole di accesso dei quiz.
-
 - Quiz anonimi aperti tramite link e QR code, attivabili separatamente dalla pubblicazione per la classe. Player senza login, punteggio calcolato solo nel browser e ripetizioni libere, senza salvataggio di risposte, risultati, badge o statistiche.
+
+### Modificato
+
+- Aggiornato Spring Boot alla versione 4.2.0.
+- Aggiornati DJL alla versione 0.41.0 e PyTorch JNI alla versione 2.7.1-0.41.0.
+- Aggiornati Datafaker alla versione 3.0.0 ed Error Prone Annotations alla versione 2.53.0.
+- Aggiornati Versions Maven Plugin alla versione 2.26.0 e CodeQL Action alla versione 4.39.5.
 
 ### Corretto
 
 - Allineata la larghezza delle card dei quiz ai pulsanti della dashboard anche con accesso anonimo abilitato; i comandi vanno a capo sugli schermi stretti.
-
 - Resa esplicita la modalità anonima nel player e aggiornati gli URL degli script per evitare versioni in cache: completamento locale con musica e coriandoli, senza consegna al server.
-
 - Ripristinato il login degli insegnanti preesistenti su SQLite: la migrazione `015-public-preferences-backfill` inizializza a falso le preferenze di accesso anonimo rimaste nulle, preservando quelle già impostate.
 
 ### Aggiornamento
 
-- Applicare la migrazione Liquibase `016-short-links`, che aggiunge la tabella dei codici brevi. I codici vengono creati al primo utilizzo della pagina di condivisione o del QR code.
+- Applicare la migrazione Liquibase `016-short-links`: aggiunge la tabella dei link brevi.
 - Applicare la migrazione Liquibase `015-public-preferences-backfill`: corregge i valori nulli delle preferenze di accesso anonimo.
 - Applicare la migrazione Liquibase `014-teacher-public-quizzes-preference`: aggiunge la preferenza insegnante per i quiz anonimi.
 - Applicare la migrazione Liquibase `013-public-quizzes`: aggiunge l’accesso anonimo ai quiz.
@@ -212,7 +219,8 @@ in **Non rilasciato**.
 - Database H2 per `dev`/`docker`, SQLite per `prod`.
 - Runtime embedded Jetty.
 
-[Non rilasciato]: https://github.com/saidone75/simple-quizmaker/compare/v1.4.0...HEAD
+[Non rilasciato]: https://github.com/saidone75/simple-quizmaker/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/saidone75/simple-quizmaker/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/saidone75/simple-quizmaker/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/saidone75/simple-quizmaker/compare/v1.2.1...v1.3.0
 [1.2.1]: https://github.com/saidone75/simple-quizmaker/compare/v1.2.0...v1.2.1

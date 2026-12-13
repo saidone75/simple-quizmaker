@@ -54,7 +54,7 @@ Alice's Simple Quiz Maker è pensato per chi desidera:
 ## 🧰 Stack tecnologico
 
 - Java **25**
-- Spring Boot **4.1.x**
+- Spring Boot **4.2.x**
 - Spring Security
 - Thymeleaf
 - JPA/Hibernate + Liquibase
