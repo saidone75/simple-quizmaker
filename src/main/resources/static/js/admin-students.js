@@ -41,7 +41,7 @@
             return;
         }
 
-        showLoading('Creazione studente...');
+        showLoading(QuizI18n.t('js.student.creating'));
         try {
             const res = await apiFetch('/api/students', {
                 method: 'POST',
@@ -52,45 +52,45 @@
             });
             const payload = await res.json();
             if (!res.ok) {
-                throw new Error(payload.message || 'Errore server');
+                throw new Error(payload.message || QuizI18n.t('js.server.error'));
             }
             hideLoading();
-            showToast('Studente creato: ' + payload.loginKeyword);
+            showToast(QuizI18n.t('js.student.created') + payload.loginKeyword);
             setTimeout(() => location.reload(), 700);
         } catch (e) {
             hideLoading();
-            alert('Errore: ' + e.message);
+            alert(QuizI18n.t('js.error.prefix') + e.message);
         }
     });
 
     const doDeleteStudent = async (studentId) => {
         closeDeleteStudentModal();
-        showLoading('Eliminazione studente...');
+        showLoading(QuizI18n.t('js.student.deleting'));
         try {
             const res = await apiFetch('/api/students/' + studentId, {
                 method: 'DELETE'
             });
             if (!res.ok) {
                 const payload = await res.json();
-                throw new Error(payload.message || 'Errore server');
+                throw new Error(payload.message || QuizI18n.t('js.server.error'));
             }
             hideLoading();
-            showToast('Studente eliminato');
+            showToast(QuizI18n.t('js.student.deleted'));
             setTimeout(() => location.reload(), 700);
         } catch (e) {
             hideLoading();
-            alert('Errore: ' + e.message);
+            alert(QuizI18n.t('js.error.prefix') + e.message);
         }
     };
 
     document.querySelectorAll('.js-delete-student').forEach((button) => {
         button.addEventListener('click', () => {
             const studentId = button.dataset.id;
-            const studentName = button.dataset.name || 'questo studente';
+            const studentName = button.dataset.name || QuizI18n.t('js.student.fallback');
             if (!studentId || !deleteModal || !deleteModalSub || !deleteConfirmBtn) {
                 return;
             }
-            deleteModalSub.textContent = 'Stai per eliminare "' + studentName + '". Questa azione non può essere annullata.';
+            deleteModalSub.textContent = QuizI18n.t('js.delete.prefix') + studentName + QuizI18n.t('js.delete.warning');
             deleteConfirmBtn.onclick = () => doDeleteStudent(studentId);
             deleteModal.style.display = 'flex';
         });
@@ -105,12 +105,12 @@
             });
             const payload = await res.json();
             if (!res.ok) {
-                throw new Error(payload.message || 'Errore server');
+                throw new Error(payload.message || QuizI18n.t('js.server.error'));
             }
-            showToast('Nuova parola chiave: ' + payload.loginKeyword);
+            showToast(QuizI18n.t('js.keyword.new') + payload.loginKeyword);
             setTimeout(() => location.reload(), 900);
         } catch (e) {
-            alert('Errore: ' + e.message);
+            alert(QuizI18n.t('js.error.prefix') + e.message);
         }
     };
 
@@ -129,13 +129,13 @@
                 method: 'POST'
             });
             if (!res.ok) {
-                throw new Error('Errore server');
+                throw new Error(QuizI18n.t('js.server.error'));
             }
             const regeneratedCount = await res.json();
-            showToast('Password rigenerate per ' + regeneratedCount + ' studenti');
+            showToast(QuizI18n.t('js.passwords.regenerated') + regeneratedCount + QuizI18n.t('js.students.suffix'));
             setTimeout(() => location.reload(), 700);
         } catch (e) {
-            alert('Errore: ' + e.message);
+            alert(QuizI18n.t('js.error.prefix') + e.message);
         }
     });
 
@@ -170,9 +170,9 @@
             const keyword = keywordCell.dataset.keyword || keywordCell.textContent;
             try {
                 await copyKeyword(keyword || '');
-                showToast('Parola chiave copiata negli appunti');
+                showToast(QuizI18n.t('js.keyword.copied'));
             } catch (e) {
-                alert('Errore durante la copia della parola chiave');
+                alert(QuizI18n.t('js.keyword.copyFailed'));
             }
         });
     });

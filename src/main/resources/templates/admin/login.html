@@ -17,76 +17,78 @@
   -->
 
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" th:lang="${interfaceLanguage}" th:dir="${interfaceDirection}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Insegnante — Alice's Simple Quiz&nbsp;Maker</title>
+    <title th:text="#{page.teacherLogin.title}">Login Insegnante — Alice's Simple Quiz&nbsp;Maker</title>
     <link rel="stylesheet" th:href="@{/css/main.css}">
+    <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
+<nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div class="login-screen">
     <div class="login-card">
-        <h1 class="login-title">Alice's Simple Quiz&nbsp;Maker</h1>
+        <h1 class="login-title"><th:block th:text="#{ui.brand.short}">Alice's Simple Quiz</th:block>&nbsp;Maker</h1>
         <div class="error-emoji">🐰</div>
-        <h2 class="login-heading">Area Insegnante</h2>
-        <p class="login-sub">Accedi per gestire i quiz</p>
+        <h2 class="login-heading"><th:block th:text="#{ui.teacher.area}">Area Insegnante</th:block></h2>
+        <p class="login-sub"><th:block th:text="#{ui.login.help}">Accedi per gestire i quiz</th:block></p>
 
         <div class="alert alert-error" th:if="${param.error}">
-            ❌ Username o password errati.
+            <th:block th:text="#{ui.login.invalid}">❌ Username o password errati.</th:block>
         </div>
         <div class="alert alert-error" th:if="${param.blocked}">
-            🛡️ Troppi tentativi falliti: accesso bloccato temporaneamente.
+            <th:block th:text="#{ui.login.rateLimit}">🛡️ Troppi tentativi falliti: accesso bloccato temporaneamente.</th:block>
         </div>
         <div class="alert alert-error" th:if="${param.pendingAccount}">
-            ⏳ Il tuo account è in attesa di approvazione da parte di un amministratore.
+            <th:block th:text="#{ui.login.pending}">⏳ Il tuo account è in attesa di approvazione da parte di un amministratore.</th:block>
         </div>
         <div class="alert alert-error" th:if="${param.expired}">
-            La sessione è terminata perché sono cambiate le autorizzazioni del tuo account. Accedi di nuovo.
+            <th:block th:text="#{ui.login.permissionsChanged}">La sessione è terminata perché sono cambiate le autorizzazioni del tuo account. Accedi di nuovo.</th:block>
         </div>
         <div class="alert alert-success" th:if="${param.logout}">
-            ✅ Logout effettuato con successo.
+            <th:block th:text="#{ui.login.signedOut}">✅ Logout effettuato con successo.</th:block>
         </div>
         <div class="alert alert-success" th:if="${param.pendingApproval}">
-            ✅ Registrazione inviata. Un amministratore deve approvare il tuo account prima del primo accesso.
+            <th:block th:text="#{ui.register.pending}">✅ Registrazione inviata. Un amministratore deve approvare il tuo account prima del primo accesso.</th:block>
         </div>
 
         <form th:action="@{/teacher/login}" method="post">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
             <div class="form-group">
-                <label class="form-label" for="username">Username</label>
+                <label class="form-label" for="username"><th:block th:text="#{ui.username}">Username</th:block></label>
                 <input id="username" type="text" name="username" class="input-field" placeholder="Username"
-                       required>
+                       required th:placeholder="#{ui.username}">
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="password">Password</label>
+                <label class="form-label" for="password"><th:block th:text="#{ui.password}">Password</th:block></label>
                 <input id="password" type="password" name="password" class="input-field" placeholder="Password"
-                       required>
+                       required th:placeholder="#{ui.password}">
             </div>
 
             <button type="submit" class="btn-start-quiz profile-password-submit">
-                🔐 Accedi
+                <th:block th:text="#{ui.login.submit}">🔐 Accedi</th:block>
             </button>
         </form>
 
         <p class="login-footer profile-password-submit">
             <a th:href="@{/teacher/register}" class="public-link">
-                ✨ Non hai un account? Registrati
+                <th:block th:text="#{ui.login.register}">✨ Non hai un account? Registrati</th:block>
             </a>
         </p>
 
         <footer class="login-footer">
             <a th:href="@{/student/login}">
-                → Accesso studenti
+                <th:block th:text="#{ui.nav.studentLogin}">→ Accesso studenti</th:block>
             </a>
             <div class="login-footer-links">
-                <a th:href="@{/discover}">Scopri le funzionalità</a>
+                <a th:href="@{/discover}"><th:block th:text="#{ui.discover.title}">Scopri le funzionalità</th:block></a>
                 ·
                 <a href="https://raw.githubusercontent.com/saidone75/simple-quizmaker/refs/heads/main/LICENSE" target="_blank" rel="noopener noreferrer">Licenza</a>
                 ·
-                <a href="https://github.com/saidone75/simple-quizmaker" target="_blank" rel="noopener noreferrer">Codice sorgente</a>
+                <a href="https://github.com/saidone75/simple-quizmaker" target="_blank" rel="noopener noreferrer"><th:block th:text="#{ui.source}">Codice sorgente</th:block></a>
             </div>
         </footer>
     </div>

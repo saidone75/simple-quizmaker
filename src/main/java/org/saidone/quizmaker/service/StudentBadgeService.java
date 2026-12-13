@@ -3,6 +3,7 @@ package org.saidone.quizmaker.service;
 import lombok.val;
 
 import lombok.RequiredArgsConstructor;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.dto.StudentBadgeDto;
 import org.saidone.quizmaker.dto.QuizBadgeDefinition;
 import org.saidone.quizmaker.dto.ClassBadgeRule;
@@ -42,7 +43,7 @@ public class StudentBadgeService {
     @PreAuthorize("@teacherAuthorizationPolicy.isTeacher(#teacher)")
     public StudentBadgeDto.Collection forTeacher(UUID studentId, Teacher teacher) {
         val student = studentRepository.findByIdAndTeacher(studentId, teacher)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Studente non trovato"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, Messages.text("backend.student.notFound")));
         return collection(student);
     }
 
@@ -69,7 +70,7 @@ public class StudentBadgeService {
     // Authentication principals can outlive the persistence context that loaded them.
     private Student managedStudent(Student student) {
         return studentRepository.findById(student.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Studente non trovato"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, Messages.text("backend.student.notFound")));
     }
 
     private StudentBadgeDto.Collection collection(Student student) {

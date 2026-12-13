@@ -22,6 +22,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.service.PublicQuizService;
 import org.saidone.quizmaker.service.QuestionImageStorageService;
 import org.springframework.core.io.Resource;
@@ -54,7 +55,7 @@ public class PublicQuizWebController {
     @GetMapping("/play/quizzes/{quizId}/images/{imageId}")
     public ResponseEntity<Resource> image(@PathVariable UUID quizId, @PathVariable UUID imageId) {
         if (!publicQuizService.canReadImage(quizId, imageId)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Immagine del quiz anonimo non disponibile");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, Messages.text("backend.anonymous.image.missing"));
         }
         val type = imageStorage.resolvePublicMediaType(quizId, imageId);
         val resource = imageStorage.loadForPublicQuiz(quizId, imageId);

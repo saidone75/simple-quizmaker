@@ -1,5 +1,6 @@
 package org.saidone.quizmaker.dto;
 
+import org.saidone.quizmaker.i18n.Messages;
 import lombok.val;
 
 import jakarta.validation.constraints.*;
@@ -21,16 +22,16 @@ public record QuizBadgeDefinition(
 
     public static List<QuizBadgeDefinition> normalize(List<QuizBadgeDefinition> definitions) {
         if (definitions == null) return defaults();
-        if (definitions.size() > 8) throw new IllegalArgumentException("Puoi impostare al massimo 8 badge per quiz");
+        if (definitions.size() > 8) throw new IllegalArgumentException(Messages.text("backend.badges.max"));
         val ids = new HashSet<String>();
         return definitions.stream().map(badge -> {
             if (badge == null || badge.id() == null || !badge.id().matches("[A-Za-z0-9_-]{1,64}")
                     || badge.name() == null || badge.name().isBlank() || badge.name().length() > 80
                     || badge.emoji() == null || badge.emoji().isBlank() || badge.emoji().length() > 16
                     || badge.minimumPercentage() == null || badge.minimumPercentage() < 0 || badge.minimumPercentage() > 100) {
-                throw new IllegalArgumentException("Ogni badge richiede un nome, un’emoji e una soglia tra 0 e 100");
+                throw new IllegalArgumentException(Messages.text("backend.badge.invalid"));
             }
-            if (!ids.add(badge.id())) throw new IllegalArgumentException("Gli identificativi dei badge devono essere univoci");
+            if (!ids.add(badge.id())) throw new IllegalArgumentException(Messages.text("backend.badge.id.duplicate"));
             return new QuizBadgeDefinition(badge.id(), badge.name().trim(), badge.emoji().trim(), badge.minimumPercentage());
         }).toList();
     }

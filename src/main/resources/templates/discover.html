@@ -17,24 +17,24 @@
   -->
 
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" th:lang="${interfaceLanguage}" th:dir="${interfaceDirection}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scopri le funzionalità | Alice's Simple Quiz Maker</title>
-    <meta name="description" content="Crea quiz scolastici, anche con AI, condividili con gli altri insegnanti e segui i progressi degli studenti con risultati e badge. Software libero e open source.">
+    <title th:text="#{page.discover.title}">Scopri le funzionalità | Alice's Simple Quiz Maker</title>
+    <meta name="description" content="Crea quiz scolastici, anche con AI, condividili con gli altri insegnanti e segui i progressi degli studenti con risultati e badge. Software libero e open source." th:content="#{seo.description}">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://quiz.saidone.org/discover">
     <meta property="og:type" content="website">
-    <meta property="og:locale" content="it_IT">
+    <meta property="og:locale" content="it_IT" th:content="${interfaceLanguage == 'en' ? 'en_GB' : 'it_IT'}">
     <meta property="og:site_name" content="Alice's Simple Quiz Maker">
-    <meta property="og:title" content="Scopri le funzionalità | Alice's Simple Quiz Maker">
-    <meta property="og:description" content="Crea quiz scolastici, anche con AI, condividili con gli altri insegnanti e segui i progressi degli studenti con risultati e badge. Software libero e open source.">
+    <meta property="og:title" content="Scopri le funzionalità | Alice's Simple Quiz Maker" th:content="#{page.discover.title}">
+    <meta property="og:description" content="Crea quiz scolastici, anche con AI, condividili con gli altri insegnanti e segui i progressi degli studenti con risultati e badge. Software libero e open source." th:content="#{seo.description}">
     <meta property="og:url" content="https://quiz.saidone.org/discover">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Scopri le funzionalità | Alice's Simple Quiz Maker">
-    <meta name="twitter:description" content="Crea quiz scolastici, anche con AI, condividili con gli altri insegnanti e segui i progressi degli studenti con risultati e badge. Software libero e open source.">
-    <script type="application/ld+json">
+    <meta name="twitter:title" content="Scopri le funzionalità | Alice's Simple Quiz Maker" th:content="#{page.discover.title}">
+    <meta name="twitter:description" content="Crea quiz scolastici, anche con AI, condividili con gli altri insegnanti e segui i progressi degli studenti con risultati e badge. Software libero e open source." th:content="#{seo.description}">
+    <script type="application/ld+json" th:inline="javascript">
         {
           "@context": "https://schema.org",
           "@graph": [
@@ -42,73 +42,75 @@
               "@type": "WebSite",
               "name": "Alice's Simple Quiz Maker",
               "url": "https://quiz.saidone.org/",
-              "inLanguage": "it",
-              "description": "Applicazione web libera e open source per creare e somministrare quiz scolastici."
+              "inLanguage": /*[[${interfaceLanguage}]]*/ "it",
+              "description": /*[[#{seo.application.description}]]*/ "Applicazione web libera e open source per creare e somministrare quiz scolastici."
             },
             {
               "@type": "WebApplication",
               "name": "Alice's Simple Quiz Maker",
               "url": "https://quiz.saidone.org/",
-              "description": "Crea quiz scolastici, anche con AI, condividili con gli altri insegnanti e segui i progressi degli studenti con risultati e badge. Software libero e open source.",
+              "description": /*[[#{seo.description}]]*/ "Crea quiz scolastici, anche con AI, condividili con gli altri insegnanti e segui i progressi degli studenti con risultati e badge. Software libero e open source.",
               "applicationCategory": "EducationalApplication",
               "operatingSystem": "Web browser",
-              "inLanguage": "it",
+              "inLanguage": /*[[${interfaceLanguage}]]*/ "it",
               "license": "https://www.gnu.org/licenses/gpl-3.0.html",
               "codeRepository": "https://github.com/saidone75/simple-quizmaker",
-              "featureList": ["Quiz scolastici", "Generazione quiz con AI", "Risultati e progressi", "Condivisione tra insegnanti"]
+              "featureList": [/*[[#{seo.feature.quizzes}]]*/ "Quiz scolastici", /*[[#{seo.feature.generation}]]*/ "Generazione quiz con AI", /*[[#{seo.feature.results}]]*/ "Risultati e progressi", /*[[#{seo.feature.sharing}]]*/ "Condivisione tra insegnanti"]
             }
           ]
         }
     </script>
     <link rel="stylesheet" th:href="@{/css/main.css}">
+    <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
+<nav th:replace="~{fragments/i18n :: languages}"></nav>
 <main class="teacher-body discover-body" id="discover">
     <article class="about-card discover-card">
         <header class="discover-intro">
-            <p class="section-label">Scopri le funzionalità</p>
-            <h1 class="profile-heading">Crea quiz scolastici e accompagna ogni studente</h1>
-            <p class="profile-subtitle">Alice's Simple Quiz Maker è un'applicazione web libera e open source per insegnanti
-                e studenti. Prepara quiz didattici, condividi materiali con i colleghi e segui i progressi della classe.</p>
+            <p class="section-label"><th:block th:text="#{ui.discover.title}">Scopri le funzionalità</th:block></p>
+            <h1 class="profile-heading"><th:block th:text="#{ui.discover.heading}">Crea quiz scolastici e accompagna ogni studente</th:block></h1>
+            <p class="profile-subtitle"><th:block th:text="#{ui.discover.intro}">Alice's Simple Quiz Maker è un'applicazione web libera e open source per insegnanti
+                e studenti. Prepara quiz didattici, condividi materiali con i colleghi e segui i progressi della classe.</th:block></p>
         </header>
         <div class="discover-sections">
             <section>
-                <h2>Quiz personalizzati, anche con intelligenza artificiale</h2>
-                <p>Crea quiz a scelta multipla con 2, 3 o 4 risposte oppure quiz vero/falso, con immagini e curiosità sulla risposta corretta.
+                <h2><th:block th:text="#{ui.discover.quizzes.title}">Quiz personalizzati, anche con intelligenza artificiale</th:block></h2>
+                <p><th:block th:text="#{ui.discover.quizzes.help}">Crea quiz a scelta multipla con 2, 3 o 4 risposte oppure quiz vero/falso, con immagini e curiosità sulla risposta corretta.
                     Puoi preparare il quiz manualmente oppure usare la generazione AI, se abilitata, partendo
-                    da un argomento o da un allegato PDF, Word o di testo. Cerca immagini su Wikimedia o caricale quando consentito.</p>
+                    da un argomento o da un allegato PDF, Word o di testo. Cerca immagini su Wikimedia o caricale quando consentito.</th:block></p>
             </section>
             <section>
-                <h2>Badge e incoraggiamenti per gli studenti</h2>
-                <p>Ogni quiz può assegnare premi a tema.
+                <h2><th:block th:text="#{ui.discover.badges.title}">Badge e incoraggiamenti per gli studenti</th:block></h2>
+                <p><th:block th:text="#{ui.discover.badges.help}">Ogni quiz può assegnare premi a tema.
                     L'insegnante sceglie le soglie e può premiare anche la partecipazione.
                     I badge di percorso e costanza valorizzano i quiz completati e i giorni di attività,
-                    senza richiedere sfide quotidiane. Anche chi sbaglia riceve incoraggiamenti.</p>
+                    senza richiedere sfide quotidiane. Anche chi sbaglia riceve incoraggiamenti.</th:block></p>
             </section>
             <section>
-                <h2>Risultati e condivisione tra insegnanti</h2>
-                <p>Pubblica i quiz per la tua classe, consulta risultati e progressi, sblocca nuovi tentativi
+                <h2><th:block th:text="#{ui.discover.sharing.title}">Risultati e condivisione tra insegnanti</th:block></h2>
+                <p><th:block th:text="#{ui.discover.sharing.help}">Pubblica i quiz per la tua classe, consulta risultati e progressi, sblocca nuovi tentativi
                     e condividi i quiz con altri insegnanti. Ogni studente ha una raccolta personale dei badge,
-                    consultabile anche dal suo insegnante.</p>
+                    consultabile anche dal suo insegnante.</th:block></p>
             </section>
             <section>
-                <h2>Come accedono gli studenti?</h2>
-                <p>L'insegnante crea gli studenti e assegna a ciascuno una parola chiave di cinque caratteri.
-                    Gli studenti la inseriscono nella pagina di accesso per trovare i quiz della propria classe.</p>
+                <h2><th:block th:text="#{ui.discover.login.question}">Come accedono gli studenti?</th:block></h2>
+                <p><th:block th:text="#{ui.discover.login.answer}">L'insegnante crea gli studenti e assegna a ciascuno una parola chiave di cinque caratteri.
+                    Gli studenti la inseriscono nella pagina di accesso per trovare i quiz della propria classe.</th:block></p>
             </section>
             <section>
-                <h2>L'intelligenza artificiale è obbligatoria?</h2>
-                <p>No. Puoi creare quiz e configurare badge manualmente. La generazione di quiz e proposte di badge
-                    con OpenAI è opzionale e richiede l'abilitazione dell'insegnante.</p>
+                <h2><th:block th:text="#{ui.discover.ai.question}">L'intelligenza artificiale è obbligatoria?</th:block></h2>
+                <p><th:block th:text="#{ui.discover.ai.answer}">No. Puoi creare quiz e configurare badge manualmente. La generazione di quiz e proposte di badge
+                    con OpenAI è opzionale e richiede l'abilitazione dell'insegnante.</th:block></p>
             </section>
             <section>
-                <h2>Il software è libero?</h2>
-                <p>Sì. Il progetto è distribuito con licenza GPLv3 e può essere installato sul proprio server.
-                    <a class="public-link" href="https://github.com/saidone75/simple-quizmaker">Codice sorgente e istruzioni di installazione</a>.</p>
+                <h2><th:block th:text="#{ui.discover.license.question}">Il software è libero?</th:block></h2>
+                <p><th:block th:text="#{ui.discover.license.answer}">Sì. Il progetto è distribuito con licenza GPLv3 e può essere installato sul proprio server.</th:block>
+                    <a class="public-link" href="https://github.com/saidone75/simple-quizmaker"><th:block th:text="#{ui.discover.source}">Codice sorgente e istruzioni di installazione</th:block></a>.</p>
             </section>
         </div>
         <footer class="login-footer discover-footer">
-            <a th:href="@{/teacher/login}">→ Accesso insegnanti</a>
+            <a th:href="@{/teacher/login}"><th:block th:text="#{ui.nav.teacherLogin}">→ Accesso insegnanti</th:block></a>
         </footer>
     </article>
 </main>

@@ -65,13 +65,13 @@
         const selectedTeacherIds = Array.from(document.querySelectorAll('.share-teacher-checkbox:checked'))
             .map((checkbox) => checkbox.value);
         if (!selectedTeacherIds.length) {
-            alert('Seleziona almeno un insegnante.');
+            alert(QuizI18n.t('js.share.selectTeacher'));
             return;
         }
 
         const targetQuizId = quizIdToShare;
         closeShareModal();
-        showLoading('Invio quiz in corso...');
+        showLoading(QuizI18n.t('js.share.sending'));
         try {
             const res = await apiFetch('/api/quizzes/' + targetQuizId + '/share', {
                 method: 'POST',
@@ -81,33 +81,33 @@
                 body: JSON.stringify({teacherIds: selectedTeacherIds})
             });
             if (!res.ok) {
-                throw new Error('Errore server');
+                throw new Error(QuizI18n.t('js.server.error'));
             }
             const copiedCount = await res.json();
             hideLoading();
-            showToast('Quiz inviato a ' + copiedCount + ' insegnanti!');
+            showToast(QuizI18n.t('js.share.sent') + copiedCount + QuizI18n.t('js.share.teachers.suffix'));
         } catch (e) {
             hideLoading();
-            alert('Errore: ' + e.message);
+            alert(QuizI18n.t('js.error.prefix') + e.message);
         }
     };
 
     const doDelete = async (id) => {
         closeDeleteModal();
-        showLoading('Eliminazione in corso...');
+        showLoading(QuizI18n.t('js.delete.pending'));
         try {
             const res = await apiFetch('/api/quizzes/' + id, {
                 method: 'DELETE'
             });
             if (!res.ok) {
-                throw new Error('Errore server');
+                throw new Error(QuizI18n.t('js.server.error'));
             }
             hideLoading();
-            showToast('Quiz eliminato!');
+            showToast(QuizI18n.t('js.quiz.deleted'));
             setTimeout(() => location.reload(), 1000);
         } catch (e) {
             hideLoading();
-            alert('Errore: ' + e.message);
+            alert(QuizI18n.t('js.error.prefix') + e.message);
         }
     };
 
@@ -125,12 +125,12 @@
                 body: JSON.stringify({published: archived})
             });
             if (!res.ok) {
-                throw new Error('Errore server');
+                throw new Error(QuizI18n.t('js.server.error'));
             }
-            showToast(archived ? 'Quiz archiviato' : 'Quiz riattivato');
+            showToast(archived ? QuizI18n.t('js.quiz.archived') : QuizI18n.t('js.quiz.restored'));
             setTimeout(() => location.reload(), 700);
         } catch (e) {
-            alert('Errore: ' + e.message);
+            alert(QuizI18n.t('js.error.prefix') + e.message);
         } finally {
             button.disabled = false;
         }
@@ -149,7 +149,7 @@
                 body: JSON.stringify({published})
             });
             if (!res.ok) {
-                throw new Error('Errore server');
+                throw new Error(QuizI18n.t('js.server.error'));
             }
             const card = checkbox.closest('.manage-card');
             card?.querySelectorAll(
@@ -157,15 +157,15 @@
             ).forEach(action => action.setAttribute('aria-disabled', String(published)));
             const publicationLabel = checkbox.closest('.btn-publish-toggle');
             if (publicationLabel) {
-                const label = published ? 'Nascondi agli studenti' : 'Pubblica per gli studenti';
+                const label = published ? QuizI18n.t('ui.quiz.hide') : QuizI18n.t('ui.quiz.publish');
                 publicationLabel.title = label;
                 publicationLabel.setAttribute('aria-label', label + ': ' +
                     (checkbox.closest('.manage-card')?.querySelector('.manage-card-title')?.textContent.trim() || 'quiz'));
             }
-            showToast(published ? 'Quiz pubblicato!' : 'Quiz nascosto agli studenti');
+            showToast(published ? QuizI18n.t('js.quiz.published') : QuizI18n.t('js.quiz.hidden'));
         } catch (e) {
             checkbox.checked = !published;
-            alert('Errore: ' + e.message);
+            alert(QuizI18n.t('js.error.prefix') + e.message);
         } finally {
             checkbox.disabled = false;
         }
@@ -177,9 +177,9 @@
         if (!action) return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        const verb = action.classList.contains('btn-edit-quiz') ? 'modificare'
-            : action.classList.contains('btn-archive-quiz') ? 'archiviare' : 'eliminare';
-        showToast(`Non puoi ${verb} un quiz pubblicato`);
+        const verb = action.classList.contains('btn-edit-quiz') ? QuizI18n.t('js.action.edit')
+            : action.classList.contains('btn-archive-quiz') ? QuizI18n.t('js.action.archive') : QuizI18n.t('js.action.delete');
+        showToast(QuizI18n.t('js.quiz.actionBlocked' , verb));
     }, true);
 
     document.querySelectorAll('.js-open-delete-modal').forEach((button) => {
@@ -188,8 +188,8 @@
                 return;
             }
             const id = button.dataset.id;
-            const title = button.dataset.title || 'questo quiz';
-            deleteModalSubText.textContent = 'Stai per eliminare "' + title + '". Questa azione non può essere annullata.';
+            const title = button.dataset.title || QuizI18n.t('js.quiz.fallback');
+            deleteModalSubText.textContent = QuizI18n.t('js.delete.prefix') + title + QuizI18n.t('js.delete.warning');
             deleteModalConfirmBtn.onclick = () => doDelete(id);
             deleteModal.style.display = 'flex';
         });
@@ -201,8 +201,8 @@
                 return;
             }
             quizIdToShare = button.dataset.id;
-            const title = button.dataset.title || 'questo quiz';
-            shareModalSubText.textContent = 'Seleziona i docenti destinatari per "' + title + '".';
+            const title = button.dataset.title || QuizI18n.t('js.quiz.fallback');
+            shareModalSubText.textContent = QuizI18n.t('js.share.recipients') + title + '".';
             shareModal.style.display = 'flex';
         });
     });

@@ -43,9 +43,9 @@ function applyTheme(theme) {
     const icon = toggle.querySelector('.theme-toggle-icon');
     const label = toggle.querySelector('.theme-toggle-label');
     const themeToggleContent = {
-        dark: {icon: '☀️', label: 'Chiaro', ariaLabel: 'Attiva tema chiaro'},
-        zenburn: {icon: '🌗', label: 'Scuro', ariaLabel: 'Attiva tema scuro'},
-        default: {icon: '🌙', label: 'Scuro', ariaLabel: 'Attiva tema scuro'}
+        dark: {icon: '☀️', label: QuizI18n.t('ui.theme.light'), ariaLabel: QuizI18n.t('js.theme.light')},
+        zenburn: {icon: '🌗', label: QuizI18n.t('ui.theme.dark'), ariaLabel: QuizI18n.t('js.theme.dark')},
+        default: {icon: '🌙', label: QuizI18n.t('ui.theme.dark'), ariaLabel: QuizI18n.t('js.theme.dark')}
     };
     const content = themeToggleContent[nextTheme] || themeToggleContent.default;
 
@@ -75,7 +75,7 @@ function showLoading(msg) {
         el.innerHTML = '<div class="loading-icon" aria-hidden="true">🐇</div><p></p>';
         document.body.appendChild(el);
     }
-    el.querySelector('p').textContent = msg || 'Caricamento...';
+    el.querySelector('p').textContent = msg || QuizI18n.t('js.loading');
     el.style.display = 'flex';
 }
 
@@ -126,4 +126,10 @@ async function apiFetch(url, options) {
     const opts = {...options};
     opts.headers = getCsrfHeaders(opts.headers);
     return fetch(url, opts);
+}
+
+// True/false labels are UI text; stored quiz answers keep their original values.
+function quizOptionLabel(question, index) {
+    if (question.type === 'TRUE_FALSE') return QuizI18n.t(index === 0 ? 'js.true' : 'js.false');
+    return question.options[index];
 }

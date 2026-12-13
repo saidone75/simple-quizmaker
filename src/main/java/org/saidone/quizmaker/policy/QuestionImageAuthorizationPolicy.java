@@ -3,6 +3,7 @@ package org.saidone.quizmaker.policy;
 import lombok.val;
 
 import lombok.RequiredArgsConstructor;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.config.StudentAuthenticationToken;
 import org.saidone.quizmaker.dto.QuestionDto;
 import org.saidone.quizmaker.entity.Question;
@@ -63,9 +64,9 @@ public class QuestionImageAuthorizationPolicy {
         try {
             imageId = UUID.fromString(value.trim());
         } catch (IllegalArgumentException _) {
-            throw new AccessDeniedException("Riferimento immagine non valido");
+            throw new AccessDeniedException(Messages.text("backend.image.reference.invalid"));
         }
-        if (!canUse(imageId, teacher)) throw new AccessDeniedException("Accesso immagine non consentito");
+        if (!canUse(imageId, teacher)) throw new AccessDeniedException(Messages.text("backend.image.forbidden"));
     }
 
     private boolean canUse(UUID imageId, Teacher teacher) {

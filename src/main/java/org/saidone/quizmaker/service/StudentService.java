@@ -20,6 +20,7 @@ package org.saidone.quizmaker.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.dto.StudentDto;
 import org.saidone.quizmaker.entity.Student;
 import org.saidone.quizmaker.entity.Teacher;
@@ -58,7 +59,7 @@ public class StudentService {
     public StudentDto.Response create(String fullName, Teacher teacher) {
         val cleanedName = fullName == null ? "" : fullName.trim();
         if (cleanedName.isBlank()) {
-            throw new IllegalArgumentException("Il nome dello studente è obbligatorio");
+            throw new IllegalArgumentException(Messages.text("backend.student.name.required"));
         }
 
         val student = Student.builder()
@@ -73,7 +74,7 @@ public class StudentService {
     @Transactional
     public void delete(UUID studentId, Teacher teacher) {
         val student = studentRepository.findByIdAndTeacher(studentId, teacher)
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Studente non trovato: %s", studentId)));
+                .orElseThrow(() -> new IllegalArgumentException(String.format(Messages.text("backend.student.id.notFound"), studentId)));
         quizSubmissionRepository.deleteAllByStudentIdAndStudentTeacher(studentId, teacher);
         studentQuizAttemptRepository.deleteAllByStudentIdAndStudentTeacher(studentId, teacher);
         studentRepository.delete(student);
@@ -82,7 +83,7 @@ public class StudentService {
     @Transactional
     public StudentDto.Response regenerateLoginKeyword(UUID studentId, Teacher teacher) {
         val student = studentRepository.findByIdAndTeacher(studentId, teacher)
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Studente non trovato: %s", studentId)));
+                .orElseThrow(() -> new IllegalArgumentException(String.format(Messages.text("backend.student.id.notFound"), studentId)));
         return saveWithUniqueKeyword(student);
     }
 
@@ -107,7 +108,7 @@ public class StudentService {
                 // collisione concorrente su vincolo unique a livello DB: riprova con una nuova keyword
             }
         }
-        throw new IllegalStateException("Impossibile generare una keyword univoca. Riprova.");
+        throw new IllegalStateException(Messages.text("backend.keyword.exhausted"));
     }
 
     public static String randomAlphanumeric(int length) {

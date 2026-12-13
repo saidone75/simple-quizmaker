@@ -11,6 +11,14 @@ in **Non rilasciato**.
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- Interfaccia in italiano e inglese, con rilevamento della lingua del browser, selettore e preferenza salvata in un cookie. Tradotti pagine, player, messaggi JavaScript e del server; i contenuti dei quiz restano invariati.
+
+### Modificato
+
+- Uniformate le chiavi dei messaggi i18n con nomi brevi e semantici, mantenendo invariati i testi.
+
 ## [1.4.1] - 2026-12-13
 
 ### Aggiunto

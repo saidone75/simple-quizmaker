@@ -22,6 +22,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.dto.QuizDto;
 import org.saidone.quizmaker.entity.Quiz;
 import org.saidone.quizmaker.entity.Teacher;
@@ -113,7 +114,7 @@ public class QuizService {
         val quiz = quizRepository.findByIdAndTeacher(id, teacher)
                 .orElseThrow(() -> new EntityNotFoundException(String.format(QUIZ_NOT_FOUND_MESSAGE, id)));
         if (Boolean.TRUE.equals(quiz.getPublished())) {
-            throw new IllegalStateException("Spubblica il quiz dalla dashboard prima di modificarlo.");
+            throw new IllegalStateException(Messages.text("js.quiz.unpublishRequired"));
         }
         quiz.setTitle(request.getTitle());
         quiz.setEmoji(request.getEmoji());
@@ -179,10 +180,10 @@ public class QuizService {
         val quiz = quizRepository.findByIdAndTeacher(id, teacher)
                 .orElseThrow(() -> new EntityNotFoundException(String.format(QUIZ_NOT_FOUND_MESSAGE, id)));
         if (enabled && !teacher.isPublicQuizzesEnabled()) {
-            throw new AccessDeniedException("Abilita la creazione di quiz anonimi dal profilo insegnante.");
+            throw new AccessDeniedException(Messages.text("backend.anonymous.preferenceRequired"));
         }
         if (enabled && Boolean.TRUE.equals(quiz.getArchived())) {
-            throw new IllegalArgumentException("Riattiva il quiz prima di abilitare l’accesso anonimo.");
+            throw new IllegalArgumentException(Messages.text("backend.anonymous.archived"));
         }
         quiz.setPublicAccess(enabled);
         quiz.setModifiedByUsername(teacher.getUsername());
@@ -192,16 +193,16 @@ public class QuizService {
 
     private void validateQuestions(QuizDto.Request request) {
         if (request.getQuestions() == null || request.getQuestions().isEmpty()) {
-            throw new IllegalArgumentException("Aggiungi almeno una domanda al quiz.");
+            throw new IllegalArgumentException(Messages.text("backend.quiz.questionRequired"));
         }
         val first = request.getQuestions().getFirst();
         for (val question : request.getQuestions()) {
             if (question == null || question.getText() == null || question.getText().isBlank()
                     || !question.hasValidAnswers()) {
-                throw new IllegalArgumentException("Ogni domanda deve avere un testo, da 2 a 4 risposte e una risposta corretta valida. Per vero/falso usa Vero e Falso, in questo ordine.");
+                throw new IllegalArgumentException(Messages.text("backend.question.invalid"));
             }
             if (question.getType() != first.getType() || question.getOptions().size() != first.getOptions().size()) {
-                throw new IllegalArgumentException("Tutte le domande devono usare lo stesso tipo e numero di risposte.");
+                throw new IllegalArgumentException(Messages.text("backend.questions.format.mismatch"));
             }
         }
     }

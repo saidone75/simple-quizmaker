@@ -21,6 +21,7 @@ package org.saidone.quizmaker.service;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import net.datafaker.Faker;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.entity.Teacher;
 import org.saidone.quizmaker.repository.TeacherRepository;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -65,14 +66,14 @@ public class TeacherAdministrationService {
     @PreAuthorize("@teacherAuthorizationPolicy.isAdmin(#actingTeacher)")
     public void updateTeacherAdminFlag(UUID targetTeacherId, boolean admin, Teacher actingTeacher) {
         if (targetTeacherId == null) {
-            throw new IllegalArgumentException("Insegnante non valido");
+            throw new IllegalArgumentException(Messages.text("backend.teacher.invalid"));
         }
         if (actingTeacher.getId().equals(targetTeacherId)) {
-            throw new IllegalArgumentException("Non puoi modificare il tuo ruolo amministratore");
+            throw new IllegalArgumentException(Messages.text("backend.teacher.changeOwnRole"));
         }
 
         val targetTeacher = teacherRepository.findById(targetTeacherId)
-                .orElseThrow(() -> new IllegalArgumentException("Insegnante non trovato"));
+                .orElseThrow(() -> new IllegalArgumentException(Messages.text("backend.teacher.notFound")));
         val changed = targetTeacher.isAdmin() != admin;
         targetTeacher.setAdmin(admin);
         teacherRepository.save(targetTeacher);
@@ -83,11 +84,11 @@ public class TeacherAdministrationService {
     @PreAuthorize("@teacherAuthorizationPolicy.isAdmin(#actingTeacher)")
     public void updateTeacherAiFlag(UUID targetTeacherId, boolean aiEnabled, Teacher actingTeacher) {
         if (targetTeacherId == null) {
-            throw new IllegalArgumentException("Insegnante non valido");
+            throw new IllegalArgumentException(Messages.text("backend.teacher.invalid"));
         }
 
         val targetTeacher = teacherRepository.findById(targetTeacherId)
-                .orElseThrow(() -> new IllegalArgumentException("Insegnante non trovato"));
+                .orElseThrow(() -> new IllegalArgumentException(Messages.text("backend.teacher.notFound")));
         targetTeacher.setAiEnabled(aiEnabled);
         teacherRepository.save(targetTeacher);
     }
@@ -96,14 +97,14 @@ public class TeacherAdministrationService {
     @PreAuthorize("@teacherAuthorizationPolicy.isAdmin(#actingTeacher)")
     public void updateTeacherEnabledFlag(UUID targetTeacherId, boolean enabled, Teacher actingTeacher) {
         if (targetTeacherId == null) {
-            throw new IllegalArgumentException("Insegnante non valido");
+            throw new IllegalArgumentException(Messages.text("backend.teacher.invalid"));
         }
         if (actingTeacher.getId().equals(targetTeacherId) && !enabled) {
-            throw new IllegalArgumentException("Non puoi disabilitare il tuo account");
+            throw new IllegalArgumentException(Messages.text("ui.teacher.disableSelf"));
         }
 
         val targetTeacher = teacherRepository.findById(targetTeacherId)
-                .orElseThrow(() -> new IllegalArgumentException("Insegnante non trovato"));
+                .orElseThrow(() -> new IllegalArgumentException(Messages.text("backend.teacher.notFound")));
         val changed = targetTeacher.isEnabled() != enabled;
         targetTeacher.setEnabled(enabled);
         teacherRepository.save(targetTeacher);
@@ -114,11 +115,11 @@ public class TeacherAdministrationService {
     @PreAuthorize("@teacherAuthorizationPolicy.isAdmin(#actingTeacher)")
     public void approveTeacherRegistration(UUID targetTeacherId, Teacher actingTeacher) {
         if (targetTeacherId == null) {
-            throw new IllegalArgumentException("Insegnante non valido");
+            throw new IllegalArgumentException(Messages.text("backend.teacher.invalid"));
         }
 
         val targetTeacher = teacherRepository.findById(targetTeacherId)
-                .orElseThrow(() -> new IllegalArgumentException("Insegnante non trovato"));
+                .orElseThrow(() -> new IllegalArgumentException(Messages.text("backend.teacher.notFound")));
         targetTeacher.setApprovalPending(false);
         targetTeacher.setEnabled(true);
         teacherRepository.save(targetTeacher);
@@ -140,11 +141,11 @@ public class TeacherAdministrationService {
     @PreAuthorize("@teacherAuthorizationPolicy.isAdmin(#actingTeacher)")
     public String resetTeacherPassword(UUID targetTeacherId, Teacher actingTeacher) {
         if (targetTeacherId == null) {
-            throw new IllegalArgumentException("Insegnante non valido");
+            throw new IllegalArgumentException(Messages.text("backend.teacher.invalid"));
         }
 
         val targetTeacher = teacherRepository.findById(targetTeacherId)
-                .orElseThrow(() -> new IllegalArgumentException("Insegnante non trovato"));
+                .orElseThrow(() -> new IllegalArgumentException(Messages.text("backend.teacher.notFound")));
 
         String temporaryPassword;
         do {

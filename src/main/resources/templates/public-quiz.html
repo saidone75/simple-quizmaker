@@ -17,15 +17,17 @@
   -->
 
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" th:lang="${interfaceLanguage}" th:dir="${interfaceDirection}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title th:text="${publicQuiz.title + ' — Alice’s Simple Quiz Maker'}">Quiz anonimo</title>
+    <title th:text="${(publicQuiz.title + #messages.msg('ui.brand.publicSuffix'))}">Quiz anonimo</title>
     <link rel="stylesheet" th:href="@{/css/main.css}">
+    <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
+<nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div th:replace="~{student :: playerTopbar}"></div>
 <div th:replace="~{student :: quizPlayer}"></div>
 <div th:replace="~{student :: quizResult}"></div>
@@ -33,8 +35,8 @@
 <div id="public-quiz-data" th:attr="data-quiz-json=${publicQuizJson}" hidden></div>
 <script th:src="@{/js/game-sounds.js}"></script>
 <script th:src="@{/js/quiz-celebration.js}"></script>
-<script th:src="@{/js/main.js}"></script>
-<script th:src="@{/js/quiz-player.js(v=public-completion-1)}"></script>
+<script th:src="@{/js/main.js(v=i18n-2)}"></script>
+<script th:src="@{/js/quiz-player.js(v=i18n-2)}"></script>
 <script th:src="@{/js/public-quiz.js(v=public-completion-1)}"></script>
 </body>
 </html>

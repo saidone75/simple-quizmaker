@@ -21,6 +21,7 @@ package org.saidone.quizmaker.service;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.config.StudentAuthenticationToken;
 import org.saidone.quizmaker.entity.Student;
 import org.saidone.quizmaker.repository.StudentRepository;
@@ -47,7 +48,7 @@ public class StudentAuthenticationService {
 
     public Student getCurrentStudent() {
         return getCurrentStudentOptional()
-                .orElseThrow(() -> new IllegalStateException("Studente non autenticato"));
+                .orElseThrow(() -> new IllegalStateException(Messages.text("backend.student.unauthenticated")));
     }
 
     private final StudentRepository studentRepository;

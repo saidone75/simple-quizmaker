@@ -17,18 +17,20 @@
   -->
 
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" th:lang="${interfaceLanguage}" th:dir="${interfaceDirection}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${pageTitle} + ' — Alice''s simple quiz maker'">Alice's Simple Quiz Maker</title>
+    <title th:text="${(pageTitle) + #messages.msg('ui.brand.pageSuffix')}">Alice's Simple Quiz Maker</title>
     <th:block th:replace="${extraHead} ?: ~{}"/>
     <script th:src="@{/js/theme-init.js}"></script>
     <link rel="stylesheet" th:href="@{/css/main.css}">
+    <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
+<nav th:replace="~{fragments/i18n :: languages}"></nav>
     <div th:replace="${content}"></div>
-    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/main.js(v=i18n-2)}"></script>
     <th:block th:replace="${extraScripts} ?: ~{}"/>
 </body>
 </html>

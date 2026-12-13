@@ -22,6 +22,7 @@ import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import lombok.extern.slf4j.Slf4j;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.config.ShortLinkProperties;
 import org.saidone.quizmaker.entity.ShortLink;
 import org.saidone.quizmaker.repository.ShortLinkRepository;
@@ -56,10 +57,10 @@ public class ShortLinkService {
         length = properties.getLength();
         if (alphabet == null || !alphabet.matches("[a-zA-Z0-9]{2,62}")
                 || alphabet.chars().distinct().count() != alphabet.length()) {
-            throw new IllegalArgumentException("Short-link alphabet must contain 2–62 distinct ASCII letters or digits");
+            throw new IllegalArgumentException(Messages.text("backend.shortLink.alphabet.invalid"));
         }
         if (length < 8 || length > 64) {
-            throw new IllegalArgumentException("Short-link length must be between 8 and 64");
+            throw new IllegalArgumentException(Messages.text("backend.shortLink.length.invalid"));
         }
     }
 
@@ -79,7 +80,7 @@ public class ShortLinkService {
                 log.debug("Conflitto durante la creazione del link breve: nuovo tentativo {}/{}", attempt + 2, MAX_ATTEMPTS);
             }
         }
-        throw new IllegalStateException("Unable to create short link");
+        throw new IllegalStateException(Messages.text("backend.shortLink.createFailed"));
     }
 
     /** Existing codes remain valid if generation rules change later. */
@@ -97,12 +98,12 @@ public class ShortLinkService {
     private void validateTargetPath(String targetPath) {
         if (targetPath == null || targetPath.length() > 512 || !targetPath.startsWith("/")
                 || targetPath.startsWith("//") || targetPath.contains("\\")) {
-            throw new IllegalArgumentException("Short links require an internal absolute path");
+            throw new IllegalArgumentException(Messages.text("backend.shortLink.path.internal"));
         }
         val uri = URI.create(targetPath);
         if (uri.isAbsolute() || uri.getRawAuthority() != null || uri.getRawFragment() != null
                 || targetPath.chars().anyMatch(Character::isISOControl)) {
-            throw new IllegalArgumentException("Invalid short-link path");
+            throw new IllegalArgumentException(Messages.text("backend.shortLink.path.invalid"));
         }
     }
 }

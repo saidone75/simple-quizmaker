@@ -20,6 +20,7 @@ package org.saidone.quizmaker.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.service.ShortLinkService;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -41,7 +42,7 @@ public class ShortLinkWebController {
     @GetMapping("/q/{code}")
     public ResponseEntity<Void> redirect(@PathVariable String code) {
         val path = shortLinkService.resolve(code)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Link non disponibile"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, Messages.text("backend.link.unavailable")));
         return ResponseEntity.status(HttpStatus.FOUND).cacheControl(CacheControl.noStore())
                 .location(URI.create(ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString() + path)).build();
     }

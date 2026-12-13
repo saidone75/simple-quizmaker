@@ -21,6 +21,7 @@ package org.saidone.quizmaker.service;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import lombok.extern.slf4j.Slf4j;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.dto.QuestionDto;
 import org.saidone.quizmaker.dto.QuizDto;
 import org.saidone.quizmaker.entity.Question;
@@ -47,7 +48,7 @@ public class PublicQuizService {
 
     public QuizDto.PublicQuiz findPublicQuiz(UUID id) {
         val quiz = quizRepository.findByIdAndPublicAccessTrueAndArchivedFalseAndTeacherEnabledTrue(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Quiz anonimo non disponibile"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, Messages.text("backend.anonymous.unavailable")));
         return new QuizDto.PublicQuiz(quiz.getId(), quiz.getTitle(), quiz.getEmoji(),
                 quiz.getQuestions().stream().map(question -> publicQuestion(quiz, question)).toList());
     }

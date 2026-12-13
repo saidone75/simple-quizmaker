@@ -1,6 +1,7 @@
 package org.saidone.quizmaker.service;
 
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 
 import org.saidone.quizmaker.dto.StudentBadgeDto;
 import org.saidone.quizmaker.dto.QuizBadgeDefinition;
@@ -16,11 +17,11 @@ public final class StudentBadgeEvaluator {
     private StudentBadgeEvaluator() { }
 
     private enum Badge {
-        FIRST_QUIZ("Primo passo", "🌱", "Percorso"),
-        FIVE_QUIZZES("Esploratore", "🧭", "Percorso"),
-        TEN_QUIZZES("Grande esploratore", "🚀", "Percorso"),
-        THREE_DAYS("Presenza costante", "📅", "Costanza"),
-        SEVEN_DAYS("Con impegno", "💪", "Costanza");
+        FIRST_QUIZ("first", "🌱", "journey"),
+        FIVE_QUIZZES("five", "🧭", "journey"),
+        TEN_QUIZZES("ten", "🚀", "journey"),
+        THREE_DAYS("three", "📅", "consistency"),
+        SEVEN_DAYS("seven", "💪", "consistency");
 
         final String name;
         final String emoji;
@@ -40,7 +41,7 @@ public final class StudentBadgeEvaluator {
     public static List<SettingRow> settings(List<ClassBadgeRule> rules) {
         return ClassBadgeRule.normalize(rules).stream().map(rule -> {
             val badge = Badge.valueOf(rule.id());
-            return new SettingRow(rule.id(), badge.name, badge.emoji, badge.category,
+            return new SettingRow(rule.id(), Messages.text("badge.name." + badge.name), badge.emoji, badge.category,
                     rule.enabled(), rule.target());
         }).toList();
     }
@@ -89,7 +90,7 @@ public final class StudentBadgeEvaluator {
         val milestones = ClassBadgeRule.normalize(currentRules).stream().filter(ClassBadgeRule::enabled)
                 .map(rule -> {
                     val b = Badge.valueOf(rule.id());
-                    return new StudentBadgeDto.Milestone(b.name(), b.name, b.emoji, description(b, rule.target()),
+                    return new StudentBadgeDto.Milestone(b.name(), Messages.text("badge.name." + b.name), b.emoji, description(b, rule.target()),
                         Math.min(progress(b, quizzes.size(), days.size()), rule.target()),
                         rule.target(), earned.containsKey(b.name()));
                 })
@@ -110,15 +111,15 @@ public final class StudentBadgeEvaluator {
     }
 
     private static String description(Badge badge, int target) {
-        return badge.category.equals("Percorso")
-                ? String.format("Completa %d %s", target, target == 1 ? "quiz." : "quiz diversi.")
-                : String.format("Completa quiz in %d %s", target, target == 1 ? "giorno." : "giorni diversi.");
+        return badge.category.equals("journey")
+                ? Messages.text(target == 1 ? "badge.quiz.one" : "badge.quiz.many", target)
+                : Messages.text(target == 1 ? "badge.day.one" : "badge.day.many", target);
     }
 
     private static void award(Map<String, StudentBadgeDto.EarnedBadge> earned, Badge badge, int target,
                               StudentQuizAttempt attempt) {
         String key = badge.name();
-        earned.putIfAbsent(key, new StudentBadgeDto.EarnedBadge(key, badge.name(), badge.name,
-                badge.emoji, description(badge, target), badge.category, null, null, attempt.getCompletedAt()));
+        earned.putIfAbsent(key, new StudentBadgeDto.EarnedBadge(key, badge.name(), Messages.text("badge.name." + badge.name),
+                badge.emoji, description(badge, target), Messages.text("badge.category." + badge.category), null, null, attempt.getCompletedAt()));
     }
 }

@@ -18,6 +18,7 @@
 
 package org.saidone.quizmaker.service;
 
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.dto.ClassBadgeRule;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
@@ -61,7 +62,7 @@ public class TeacherAuthenticationService implements UserDetailsService {
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         val teacher = teacherRepository.findByUsernameIgnoreCase(username)
-                .orElseThrow(() -> new UsernameNotFoundException(String.format("Insegnante non trovato: %s", username)));
+                .orElseThrow(() -> new UsernameNotFoundException(String.format(Messages.text("backend.teacher.id.notFound"), username)));
 
         return new User(
                 teacher.getUsername(),
@@ -78,16 +79,16 @@ public class TeacherAuthenticationService implements UserDetailsService {
     public void register(String username, String rawPassword) {
         val normalizedUsername = username == null ? "" : username.trim().toLowerCase();
         if (normalizedUsername.isBlank()) {
-            throw new IllegalArgumentException("Lo username è obbligatorio");
+            throw new IllegalArgumentException(Messages.text("backend.username.required"));
         }
         if (normalizedUsername.length() < 4) {
-            throw new IllegalArgumentException("Lo username deve avere almeno 4 caratteri");
+            throw new IllegalArgumentException(Messages.text("backend.username.tooShort"));
         }
         if (rawPassword == null || rawPassword.length() < 6) {
-            throw new IllegalArgumentException("La password deve avere almeno 6 caratteri");
+            throw new IllegalArgumentException(Messages.text("backend.password.tooShort"));
         }
         if (teacherRepository.existsByUsernameIgnoreCase(normalizedUsername)) {
-            throw new IllegalArgumentException("Username già in uso");
+            throw new IllegalArgumentException(Messages.text("backend.username.taken"));
         }
 
         teacherRepository.save(Teacher.builder()
@@ -110,31 +111,31 @@ public class TeacherAuthenticationService implements UserDetailsService {
     private Teacher findCurrentTeacher() {
         val authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
-            throw new IllegalStateException("Insegnante non autenticato");
+            throw new IllegalStateException(Messages.text("backend.teacher.unauthenticated"));
         }
 
         return teacherRepository.findByUsernameIgnoreCase(authentication.getName())
-                .orElseThrow(() -> new IllegalStateException(String.format("Insegnante non trovato: %s", authentication.getName())));
+                .orElseThrow(() -> new IllegalStateException(String.format(Messages.text("backend.teacher.id.notFound"), authentication.getName())));
     }
 
     @Transactional
     public void changePassword(Teacher teacher, String currentPassword, String newPassword) {
         if (teacher == null) {
-            throw new IllegalArgumentException("Insegnante non valido");
+            throw new IllegalArgumentException(Messages.text("backend.teacher.invalid"));
         }
         if (currentPassword == null || currentPassword.isBlank()) {
-            throw new IllegalArgumentException("La password attuale è obbligatoria");
+            throw new IllegalArgumentException(Messages.text("backend.password.current.required"));
         }
         if (newPassword == null || newPassword.length() < 6) {
-            throw new IllegalArgumentException("La nuova password deve avere almeno 6 caratteri");
+            throw new IllegalArgumentException(Messages.text("backend.password.new.tooShort"));
         }
 
         val encodedPassword = normalizeStoredPassword(teacher.getPassword());
         if (!passwordEncoder.matches(currentPassword, encodedPassword)) {
-            throw new IllegalArgumentException("La password attuale non è corretta");
+            throw new IllegalArgumentException(Messages.text("backend.password.current.invalid"));
         }
         if (passwordEncoder.matches(newPassword, encodedPassword)) {
-            throw new IllegalArgumentException("La nuova password deve essere diversa da quella attuale");
+            throw new IllegalArgumentException(Messages.text("backend.password.new.unchanged"));
         }
 
         teacher.setPassword(passwordEncoder.encode(newPassword));
@@ -144,14 +145,14 @@ public class TeacherAuthenticationService implements UserDetailsService {
     @Transactional
     public void updateThemePreference(Teacher teacher, String themePreference) {
         if (teacher == null) {
-            throw new IllegalArgumentException("Insegnante non valido");
+            throw new IllegalArgumentException(Messages.text("backend.teacher.invalid"));
         }
 
         val normalizedTheme = themePreference == null ? "" : themePreference.trim().toLowerCase();
         switch (normalizedTheme) {
             case "light", "dark", "zenburn", "true-summer" -> teacher.setThemePreference(normalizedTheme);
             case "" -> teacher.setThemePreference(null);
-            default -> throw new IllegalArgumentException("Tema non valido");
+            default -> throw new IllegalArgumentException(Messages.text("backend.theme.invalid"));
         }
         teacherRepository.save(teacher);
     }
@@ -159,7 +160,7 @@ public class TeacherAuthenticationService implements UserDetailsService {
     @Transactional
     public void updatePublicQuizzesPreference(Teacher teacher, boolean enabled) {
         if (teacher == null) {
-            throw new IllegalArgumentException("Insegnante non valido");
+            throw new IllegalArgumentException(Messages.text("backend.teacher.invalid"));
         }
         teacher.setPublicQuizzesEnabled(enabled);
         teacherRepository.save(teacher);
@@ -168,7 +169,7 @@ public class TeacherAuthenticationService implements UserDetailsService {
     @Transactional
     public void updateImageUploadPreference(Teacher teacher, boolean imageUploadEnabled) {
         if (teacher == null) {
-            throw new IllegalArgumentException("Insegnante non valido");
+            throw new IllegalArgumentException(Messages.text("backend.teacher.invalid"));
         }
         teacher.setImageUploadEnabled(imageUploadEnabled);
         teacherRepository.save(teacher);
@@ -177,7 +178,7 @@ public class TeacherAuthenticationService implements UserDetailsService {
     @Transactional
     public void updateImageSearchModePreference(Teacher teacher, String imageSearchMode) {
         if (teacher == null) {
-            throw new IllegalArgumentException("Insegnante non valido");
+            throw new IllegalArgumentException(Messages.text("backend.teacher.invalid"));
         }
         teacher.setImageSearchMode(normalizeImageSearchMode(imageSearchMode));
         teacherRepository.save(teacher);
@@ -188,7 +189,7 @@ public class TeacherAuthenticationService implements UserDetailsService {
         return switch (normalizedMode) {
             case "", IMAGE_SEARCH_MODE_ADVANCED -> IMAGE_SEARCH_MODE_ADVANCED;
             case IMAGE_SEARCH_MODE_SIMPLE -> IMAGE_SEARCH_MODE_SIMPLE;
-            default -> throw new IllegalArgumentException("Modalità ricerca immagini non valida");
+            default -> throw new IllegalArgumentException(Messages.text("backend.image.searchMode.invalid"));
         };
     }
 

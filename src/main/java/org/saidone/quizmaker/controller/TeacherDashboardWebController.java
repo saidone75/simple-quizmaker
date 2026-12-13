@@ -18,6 +18,7 @@
 
 package org.saidone.quizmaker.controller;
 
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.dto.ClassBadgeRule;
 import org.saidone.quizmaker.service.StudentBadgeEvaluator;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -128,13 +129,13 @@ public class TeacherDashboardWebController {
                                    @RequestParam(defaultValue = "") List<String> enabled,
                                    RedirectAttributes redirect) {
         try {
-            if (badgeId.size() != target.size()) throw new IllegalArgumentException("Configurazione badge incompleta.");
+            if (badgeId.size() != target.size()) throw new IllegalArgumentException(Messages.text("backend.badge.rules.incomplete"));
             val rules = new ArrayList<ClassBadgeRule>();
             for (int i = 0; i < badgeId.size(); i++) {
                 rules.add(new ClassBadgeRule(badgeId.get(i), enabled.contains(badgeId.get(i)), target.get(i)));
             }
             teacherAuthenticationService.updateClassBadgeRules(rules);
-            redirect.addFlashAttribute("badgeSettingsSuccess", "Impostazioni dei badge salvate.");
+            redirect.addFlashAttribute("badgeSettingsSuccess", Messages.text("backend.badge.settings.saved"));
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("badgeSettingsError", e.getMessage());
         }
@@ -186,14 +187,14 @@ public class TeacherDashboardWebController {
         val currentResults = results == null ? List.<QuizSubmissionService.ResultRow>of()
                 : results.stream().filter(result -> !result.obsolete()).toList();
         final int totalQuestions = resolveTotalQuestions(quizId, currentResults, quizzesById);
-        val completionRate = String.format(Locale.ROOT, "%d su %d", currentResults.size(), Math.max(totalStudents, 0));
+        val completionRate = String.format(Locale.ROOT, Messages.text("backend.analytics.completion"), currentResults.size(), Math.max(totalStudents, 0));
 
         if (currentResults.isEmpty()) {
             return new QuizResultAnalytics(
-                    String.format(Locale.ROOT, "%.1f su %d", 0D, totalQuestions),
+                    String.format(Locale.ROOT, Messages.text("backend.analytics.average"), 0D, totalQuestions),
                     completionRate,
                     List.of(),
-                    "Non ci sono ancora abbastanza dati.");
+                    Messages.text("backend.analytics.noData"));
         }
 
         val averageScore = currentResults.stream()
@@ -205,12 +206,12 @@ public class TeacherDashboardWebController {
         val difficultQuestions = difficultQuestionsData.questions();
         val difficultQuestionsMessage = difficultQuestions.isEmpty()
                 ? (difficultQuestionsData.hasAttempts()
-                ? "Tutte le risposte sono corrette."
-                : "Non ci sono ancora abbastanza dati.")
+                ? Messages.text("backend.analytics.allCorrect")
+                : Messages.text("backend.analytics.noData"))
                 : "";
 
         return new QuizResultAnalytics(
-                String.format(Locale.ROOT, "%.1f su %d", averageScore, totalQuestions),
+                String.format(Locale.ROOT, Messages.text("backend.analytics.average"), averageScore, totalQuestions),
                 completionRate,
                 difficultQuestions,
                 difficultQuestionsMessage
@@ -276,8 +277,8 @@ public class TeacherDashboardWebController {
                 .limit(3)
                 .map(stat -> new DifficultQuestion(
                         stat.index() + 1,
-                        stat.text() == null || stat.text().isBlank() ? "Domanda senza testo" : stat.text(),
-                        String.format(Locale.ROOT, "errori: %d/%d", stat.errors(), stat.attempts())
+                        stat.text() == null || stat.text().isBlank() ? Messages.text("backend.question.empty") : stat.text(),
+                        Messages.text("backend.analytics.errors", stat.errors(), stat.attempts())
                 ))
                 .toList();
         val hasAttempts = stats.stream().anyMatch(stat -> stat.attempts() > 0);
@@ -295,13 +296,13 @@ public class TeacherDashboardWebController {
                                         @RequestParam("confirmPassword") String confirmPassword,
                                         Model model) {
         if (!newPassword.equals(confirmPassword)) {
-            model.addAttribute("profileError", "Le nuove password non coincidono.");
+            model.addAttribute("profileError", Messages.text("backend.password.new.mismatch"));
             return "admin/profile";
         }
 
         try {
             teacherAuthenticationService.changePassword(teacherAuthenticationService.getCurrentTeacher(), currentPassword, newPassword);
-            model.addAttribute("profileSuccess", "Password aggiornata con successo.");
+            model.addAttribute("profileSuccess", Messages.text("backend.password.updated"));
             return "admin/profile";
         } catch (IllegalArgumentException ex) {
             model.addAttribute("profileError", ex.getMessage());
@@ -419,7 +420,7 @@ public class TeacherDashboardWebController {
                                        RedirectAttributes redirectAttributes) {
         ensureAdmin();
         val temporaryPassword = teacherAdministrationService.resetTeacherPassword(id, teacherAuthenticationService.getCurrentTeacher());
-        redirectAttributes.addFlashAttribute("teacherResetSuccess", String.format("Password resettata correttamente a %s", temporaryPassword));
+        redirectAttributes.addFlashAttribute("teacherResetSuccess", String.format(Messages.text("backend.password.reset"), temporaryPassword));
         return "redirect:/teacher/system/teachers";
     }
 
@@ -443,7 +444,7 @@ public class TeacherDashboardWebController {
         int approvedCount = teacherAdministrationService.approveAllPendingRegistrations(teacherAuthenticationService.getCurrentTeacher());
         redirectAttributes.addFlashAttribute(
                 "teacherApprovalSuccess",
-                String.format("%d richieste approvate con successo.", approvedCount)
+                String.format(Messages.text("backend.teachers.approved"), approvedCount)
         );
         return "redirect:/teacher/system/teachers";
     }
@@ -505,7 +506,7 @@ public class TeacherDashboardWebController {
         int hours = (totalMinutes % (24 * 60)) / 60;
         int minutes = totalMinutes % 60;
 
-        return String.format("%d giorni, %d ore, %d minuti", days, hours, minutes);
+        return String.format(Messages.text("backend.uptime"), days, hours, minutes);
     }
 
     private String serializeQuestions(Object questions) {

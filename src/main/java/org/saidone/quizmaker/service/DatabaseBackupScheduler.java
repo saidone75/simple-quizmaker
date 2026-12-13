@@ -21,6 +21,7 @@ package org.saidone.quizmaker.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -87,7 +88,7 @@ public class DatabaseBackupScheduler {
             // Use a dedicated pool checkout, outside any Spring-managed transaction.
             try (val connection = dataSource.getConnection()) {
                 if (!connection.getAutoCommit()) {
-                    throw new SQLException("Il backup richiede una connessione fuori da una transazione.");
+                    throw new SQLException(Messages.text("backend.backup.transactionActive"));
                 }
                 try (val statement = connection.prepareStatement("VACUUM main INTO ?")) {
                     statement.setString(1, temporaryBackup.toString());
@@ -118,7 +119,7 @@ public class DatabaseBackupScheduler {
              val statement = connection.createStatement();
              val result = statement.executeQuery("PRAGMA integrity_check")) {
             if (!result.next() || !"ok".equalsIgnoreCase(result.getString(1)) || result.next()) {
-                throw new SQLException("Controllo di integrità del backup SQLite fallito.");
+                throw new SQLException(Messages.text("backend.backup.integrityFailed"));
             }
         }
     }

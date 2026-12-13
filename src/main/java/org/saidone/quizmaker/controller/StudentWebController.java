@@ -24,6 +24,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.config.RequestFingerprint;
 import org.saidone.quizmaker.service.BruteForceProtectionService;
 import org.saidone.quizmaker.service.QuizService;
@@ -104,14 +105,14 @@ public class StudentWebController {
                                HttpSession session,
                                Model model) {
         if (keyword == null || keyword.trim().length() != 5) {
-            model.addAttribute("loginError", "La parola chiave deve avere 5 caratteri.");
+            model.addAttribute("loginError", Messages.text("backend.keyword.length"));
             return "student-login";
         }
 
         val normalizedKeyword = keyword.trim().toLowerCase(Locale.ROOT);
         val clientIp = RequestFingerprint.clientIp(request);
         if (bruteForceProtectionService.isStudentLoginBlocked(clientIp, normalizedKeyword)) {
-            model.addAttribute("loginError", "Troppi tentativi di accesso. Riprova tra qualche minuto.");
+            model.addAttribute("loginError", Messages.text("backend.login.rateLimit"));
             return "student-login";
         }
 
@@ -123,7 +124,7 @@ public class StudentWebController {
                 .orElseGet(() -> {
                     bruteForceProtectionService.recordStudentLoginFailureByIp(clientIp);
                     bruteForceProtectionService.recordStudentLoginFailureByKeyword(normalizedKeyword);
-                    model.addAttribute("loginError", "Parola chiave non valida.");
+                    model.addAttribute("loginError", Messages.text("backend.keyword.invalid"));
                     return "student-login";
                 });
     }

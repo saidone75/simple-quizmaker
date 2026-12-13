@@ -160,6 +160,73 @@ class StudentBadgeIntegrationTest {
     }
 
     @Test
+    void teacherPagesRenderInEnglishWithAllClassBadgeSettings() throws Exception {
+        teacher.setAdmin(true);
+        teachers.saveAndFlush(teacher);
+        for (val path : List.of("/teacher", "/teacher/profile", "/teacher/students", "/teacher/results",
+                "/teacher/quiz/new", "/teacher/system", "/teacher/system/teachers", "/teacher/system/about", "/teacher/logs")) {
+            mvc.perform(get(path).with(user(teacher.getUsername()).roles("TEACHER", "ADMIN"))
+                            .header("Accept-Language", "en"))
+                    .andExpect(status().isOk()).andExpect(content().string(containsString("lang=\"en\"")))
+                    .andExpect(content().string(not(containsString("??"))));
+        }
+        val settings = mvc.perform(get("/teacher/students?lang=en").with(user(teacher.getUsername()).roles("TEACHER", "ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<legend>Journey</legend>"))).andReturn();
+        val settingsHtml = settings.getResponse().getContentAsString();
+        assertThat(settingsHtml.split("name=\"target\"", -1)).hasSize(6);
+    }
+
+    @Test
+    void interfaceUsesBrowserLanguageAndPersistsAnExplicitChoice() throws Exception {
+        mvc.perform(get("/student/login").with(anonymous()).header("Accept-Language", "en-GB,en;q=0.9,it;q=0.8"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("lang=\"en\"")))
+                .andExpect(content().string(containsString("Student sign-in")));
+        val selected = mvc.perform(get("/student/login?lang=en").with(anonymous()))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Student sign-in"))).andReturn();
+        val languageCookie = selected.getResponse().getCookie("quizmaker-language");
+        assertThat(languageCookie).isNotNull();
+        assertThat(languageCookie.isHttpOnly()).isTrue();
+        mvc.perform(get("/teacher/login").with(anonymous()).cookie(languageCookie).header("Accept-Language", "it"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Teacher area")));
+        mvc.perform(get("/student/login?lang=it").with(anonymous()).cookie(languageCookie))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("lang=\"it\"")))
+                .andExpect(content().string(containsString("Accesso studenti")));
+    }
+
+    @Test
+    void unsupportedLanguagesFallBackWithoutBreakingThePage() throws Exception {
+        mvc.perform(get("/student/login?lang=de").with(anonymous()).header("Accept-Language", "de"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("lang=\"it\"")));
+        val invalidCookie = new jakarta.servlet.http.Cookie("quizmaker-language", "unsupported");
+        mvc.perform(get("/student/login").with(anonymous()).cookie(invalidCookie).header("Accept-Language", "en"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("lang=\"en\"")));
+    }
+
+    @Test
+    void localizedValidationAndSecurityErrorsUseTheRequestLanguage() throws Exception {
+        mvc.perform(post("/api/quizzes").with(user(teacher.getUsername()).roles("TEACHER")).with(csrf())
+                        .header("Accept-Language", "en").contentType("application/json")
+                        .content("{\"title\":\"\",\"emoji\":\"🧩\",\"questions\":[]}"))
+                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value(containsString("Title is required")));
+        mvc.perform(put("/api/quizzes/{id}/public-access", quiz.getId())
+                        .with(user(teacher.getUsername()).roles("TEACHER")).with(csrf())
+                        .header("Accept-Language", "en").contentType("application/json").content("{\"enabled\":true}"))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.message").value("Access denied"));
+    }
+
+    @Test
+    void anonymousQuizLocalizesThePlayerWithoutTranslatingItsContent() throws Exception {
+        quiz.setPublicAccess(true);
+        quizzes.saveAndFlush(quiz);
+        mvc.perform(get("/play/quizzes/{id}?lang=en", quiz.getId()).with(anonymous()))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("🎒 Anonymous quiz")))
+                .andExpect(content().string(containsString("Play again")))
+                .andExpect(model().attribute("interfaceLanguage", "en"));
+        assertThat(quizzes.findById(quiz.getId()).orElseThrow().getTitle()).isEqualTo(quiz.getTitle());
+    }
+
+    @Test
     void profilePreferenceControlsThePublicAccessButtonAndNewPublications() throws Exception {
         val id = quiz.getId();
         val settingsUrl = String.format("/teacher/quiz/%s/public", id);
@@ -167,7 +234,7 @@ class StudentBadgeIntegrationTest {
         val profile = mvc.perform(get("/teacher/profile").with(user(teacher.getUsername()).roles("TEACHER")))
                 .andExpect(status().isOk()).andExpect(model().attribute("teacherPublicQuizzesEnabled", false))
                 .andExpect(content().string(containsString("Abilita la creazione di quiz anonimi"))).andReturn();
-        val html = profile.getResponse().getContentAsString();
+        val html = profile.getResponse().getContentAsString().split("</head>", 2)[1];
         assertThat(html.indexOf("Quiz anonimi")).isBetween(html.indexOf("Editor dei quiz"), html.indexOf("Sicurezza account"));
         mvc.perform(get("/teacher").with(user(teacher.getUsername()).roles("TEACHER")))
                 .andExpect(status().isOk()).andExpect(content().string(not(containsString(settingsUrl))));

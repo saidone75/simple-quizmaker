@@ -28,6 +28,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -123,7 +124,7 @@ public class WikimediaSemanticImageSearchService implements WikimediaImageSearch
                 .distinct()
                 .toList();
         if (cleanedKeywords.isEmpty()) {
-            throw new IllegalArgumentException("Nessuna keyword valida");
+            throw new IllegalArgumentException(Messages.text("backend.keyword.empty"));
         }
         return cleanedKeywords;
     }
