@@ -28,24 +28,24 @@ import lombok.Data;
 @Data
 public class QuizGenerationRequestDto {
 
-    @NotBlank(message = "{backend.l.argomento.e.obbligatorio}")
+    @NotBlank(message = "{backend.topic.required}")
     private String topic;
 
-    @Min(value = 1, message = "{backend.il.numero.di.domande.deve.essere.almeno.1}")
+    @Min(value = 1, message = "{backend.questions.min}")
     private Integer numberOfQuestions;
 
-    @NotBlank(message = "{backend.la.difficolta.e.obbligatoria}")
+    @NotBlank(message = "{backend.difficulty.required}")
     private String difficulty;
 
-    @NotBlank(message = "{backend.il.tono.e.obbligatorio}")
+    @NotBlank(message = "{backend.tone.required}")
     private String tone;
 
-    @NotNull(message = "{backend.il.tipo.di.domanda.e.obbligatorio}")
+    @NotNull(message = "{backend.question.type.required}")
     private QuestionType questionType = QuestionType.MULTIPLE_CHOICE;
 
-    @NotNull(message = "{backend.il.numero.di.risposte.e.obbligatorio}")
-    @Min(value = 2, message = "{backend.sono.necessarie.almeno.2.risposte}")
-    @Max(value = 4, message = "{backend.puoi.impostare.al.massimo.4.risposte}")
+    @NotNull(message = "{backend.answers.count.required}")
+    @Min(value = 2, message = "{backend.answers.min}")
+    @Max(value = 4, message = "{backend.answers.max}")
     private Integer numberOfOptions = 4;
 
     private Boolean includeAiImages = false;

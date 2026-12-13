@@ -139,7 +139,7 @@ function syncField(qIdx, field, value) {
     if (field === 'text') {
         const preview = document.getElementById('qpreview-' + qIdx);
         if (preview) {
-            preview.textContent = value || QuizI18n.t('js.domanda.senza.testo');
+            preview.textContent = value || QuizI18n.t('js.question.empty');
             preview.className = 'q-preview' + (value ? '' : ' empty');
         }
     }
@@ -158,21 +158,21 @@ function renderQuestions() {
         <div class="q-card" id="qcard-${i}">
             <div class="q-card-header" data-action="toggle-card" data-question-index="${i}">
                 <div class="q-num">${i + 1}</div>
-                <div class="q-preview${q.text ? '' : ' empty'}" id="qpreview-${i}">${escHtml(q.text) || QuizI18n.t('js.domanda.senza.testo')}</div>
+                <div class="q-preview${q.text ? '' : ' empty'}" id="qpreview-${i}">${escHtml(q.text) || QuizI18n.t('js.question.empty')}</div>
                 <div class="q-toggle" id="qtoggle-${i}">▼</div>
-                <button class="q-delete" data-action="delete-question" data-question-index="${i}" title="${escHtml(QuizI18n.t('ui.elimina.2'))}">✕</button>
+                <button class="q-delete" data-action="delete-question" data-question-index="${i}" title="${escHtml(QuizI18n.t('ui.delete'))}">✕</button>
             </div>
             <div class="q-card-body" id="qbody-${i}">
                 <div class="q-row">
-                    <label class="q-row-label" for="question-text-${i}">${QuizI18n.t('js.testo.della.domanda')}</label>
-                    <input id="question-text-${i}" type="text" class="input-field" placeholder="${escHtml(QuizI18n.t('js.scrivi.la.domanda'))}"
+                    <label class="q-row-label" for="question-text-${i}">${QuizI18n.t('js.question.text')}</label>
+                    <input id="question-text-${i}" type="text" class="input-field" placeholder="${escHtml(QuizI18n.t('js.question.placeholder'))}"
                            value="${escHtml(q.text)}"
                            data-action="sync-field"
                            data-question-index="${i}"
                            data-field="text">
                 </div>
                 <div class="q-row">
-                    <label class="q-row-label" for="question-emoji-${i}">${QuizI18n.t('js.emoji.opzionale')}</label>
+                    <label class="q-row-label" for="question-emoji-${i}">${QuizI18n.t('js.question.emoji')}</label>
                     <input id="question-emoji-${i}" type="text" class="input-field" placeholder="❓"
                            value="${escHtml(q.emoji)}" maxlength="4" style="width:72px"
                            data-action="sync-field"
@@ -181,7 +181,7 @@ function renderQuestions() {
                 </div>
                 ${IMAGE_UPLOAD_ENABLED ? `
                     <div class="q-row">
-                        <label class="q-row-label" for="question-imageUrl-${i}">${QuizI18n.t('js.immagine.domanda.incolla.un.url.oppure.carica')}</label>
+                        <label class="q-row-label" for="question-imageUrl-${i}">${QuizI18n.t('js.image.label')}</label>
                         <input id="question-imageUrl-${i}" type="url" class="input-field" placeholder="https://..."
                                value="${escHtml(q.imageUrl || '')}"
                                data-action="sync-field"
@@ -190,27 +190,27 @@ function renderQuestions() {
                         <div style="display:flex;gap:8px;margin-top:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center;">
                             <input type="file" class="input-field" id="image-file-${i}" accept="image/*" style="display:none">
                             <label for="image-file-${i}" class="btn-add-question" style="width:auto;padding:10px 14px;border-style:solid;">
-                                ${QuizI18n.t('js.carica.immagine')}
+                                ${QuizI18n.t('js.image.upload')}
                             </label>
                         </div>
                         <div class="quiz-media-box quiz-media-box-editor" id="qimage-preview-${i}" style="${q.imageUrl ? '' : 'display:none;'}">
                             <button type="button"
                                     class="qimage-remove-btn"
-                                    title="${escHtml(QuizI18n.t('js.rimuovi.anteprima'))}"
-                                    aria-label="${escHtml(QuizI18n.t('js.rimuovi.anteprima.immagine'))}"
+                                    title="${escHtml(QuizI18n.t('js.image.preview.remove'))}"
+                                    aria-label="${escHtml(QuizI18n.t('js.image.preview.removeLabel'))}"
                                     data-action="remove-image-preview"
                                     data-question-index="${i}">✕</button>
                             <img
                                 id="qimage-preview-img-${i}"
                                 class="quiz-media-img"
                                 src="${escHtml(q.imageUrl || '')}"
-                                alt="${escHtml(QuizI18n.t('js.anteprima.immagine.domanda.0' , i + 1))}">
+                                alt="${escHtml(QuizI18n.t('js.image.preview.alt' , i + 1))}">
                         </div>
                         <div class="correct-hint" id="qimage-preview-empty-${i}" style="${q.imageUrl ? 'display:none;' : ''}" />
                     </div>
                 ` : ''}
                 <div class="q-row">
-                    <div class="q-row-label">${QuizI18n.t('js.risposte.clicca.la.lettera.per.segnare.quella')}</div>
+                    <div class="q-row-label">${QuizI18n.t('js.answers.help')}</div>
                     <div class="options-editor">
                         ${q.options.map((opt, j) => `
                             <div class="option-row">
@@ -218,7 +218,7 @@ function renderQuestions() {
                                      data-action="set-correct"
                                      data-question-index="${i}"
                                      data-option-index="${j}"
-                                     title="${escHtml(QuizI18n.t('js.segna.come.corretta'))}">${EDITOR_LETTERS[j]}</div>
+                                     title="${escHtml(QuizI18n.t('js.answer.markCorrect'))}">${EDITOR_LETTERS[j]}</div>
                                 <input type="text" class="input-field" ${quizFormat === 'true-false' ? 'readonly' : ''}
                                        aria-label="${escHtml(QuizI18n.t('js.answer.letter', EDITOR_LETTERS[j]))}"
                                        placeholder="${escHtml(QuizI18n.t('js.answer.letter', EDITOR_LETTERS[j]))}..."
@@ -229,10 +229,10 @@ function renderQuestions() {
                             </div>
                         `).join('')}
                     </div>
-                    <div class="correct-hint">${QuizI18n.t('js.risposta.corretta.2')} <span>${quizFormat === 'true-false' ? escHtml(quizOptionLabel(q, q.answer)) : EDITOR_LETTERS[q.answer]}</span> ${QuizI18n.t('js.clicca.una.lettera.per.cambiarla')}</div>
+                    <div class="correct-hint">${QuizI18n.t('js.answer.correct')} <span>${quizFormat === 'true-false' ? escHtml(quizOptionLabel(q, q.answer)) : EDITOR_LETTERS[q.answer]}</span> ${QuizI18n.t('js.answer.changeHint')}</div>
                 </div>
                 <div class="q-row">
-                    <label class="q-row-label" for="question-feedback-${i}">${QuizI18n.t('js.spiegazione.mostrata.dopo.la.risposta')}</label>
+                    <label class="q-row-label" for="question-feedback-${i}">${QuizI18n.t('js.question.explanation')}</label>
                     <input id="question-feedback-${i}" type="text" class="input-field"
                            placeholder="${escHtml(QuizI18n.t('js.explanation.example'))}"
                            value="${escHtml(q.feedback)}"
@@ -330,7 +330,7 @@ function removeQuestionImagePreview(qIdx) {
     }
 
     updateQuestionImagePreview(qIdx);
-    showToast(QuizI18n.t('js.immagine.rimossa.dalla.bozza.salva.il.quiz'));
+    showToast(QuizI18n.t('js.image.removed'));
 }
 
 function updateQuestionImagePreview(qIdx) {
@@ -366,26 +366,26 @@ function updateQuestionImagePreview(qIdx) {
 async function uploadQuestionImage(qIdx) {
     const fileInput = document.getElementById('image-file-' + qIdx);
     if (!fileInput?.files || fileInput.files.length === 0) {
-        showValidation(QuizI18n.t('js.seleziona.un.file.immagine.da.caricare'));
+        showValidation(QuizI18n.t('js.image.selectFile'));
         return;
     }
 
     const payload = new FormData();
     payload.append('file', fileInput.files[0]);
 
-    showLoading(QuizI18n.t('js.caricamento.immagine.in.corso'));
+    showLoading(QuizI18n.t('js.image.uploading'));
     try {
         const response = await apiFetch('/api/quizzes/images', {
             method: 'POST',
             body: payload
         });
         if (!response.ok) {
-            throw new Error(await response.text() || QuizI18n.t('js.errore.durante.il.caricamento.immagine'));
+            throw new Error(await response.text() || QuizI18n.t('js.image.uploadFailed'));
         }
         const data = await response.json();
         currentQuestions[qIdx].imageId = data.id || '';
         currentQuestions[qIdx].imageUrl = data.url || '';
-        showToast(QuizI18n.t('js.immagine.caricata.con.successo'));
+        showToast(QuizI18n.t('js.image.uploaded'));
         renderQuestions();
         setTimeout(() => {
             const body = document.getElementById('qbody-' + qIdx);
@@ -394,7 +394,7 @@ async function uploadQuestionImage(qIdx) {
             if (toggle) toggle.classList.add('open');
         }, 10);
     } catch (error) {
-        showValidation(error.message || QuizI18n.t('js.errore.durante.il.caricamento.immagine'));
+        showValidation(error.message || QuizI18n.t('js.image.uploadFailed'));
     } finally {
         hideLoading();
     }
@@ -402,7 +402,7 @@ async function uploadQuestionImage(qIdx) {
 
 async function saveQuiz() {
     if (isQuizEditorReadOnly()) {
-        showValidation(QuizI18n.t('js.spubblica.il.quiz.dalla.dashboard.prima.di'));
+        showValidation(QuizI18n.t('js.quiz.unpublishRequired'));
         return;
     }
     const title = document.getElementById('quiz-title-input').value.trim();
@@ -410,7 +410,7 @@ async function saveQuiz() {
     const msgEl = document.getElementById('validation-msg');
 
     if (!title) {
-        showValidation(QuizI18n.t('js.inserisci.un.nome.per.il.quiz'));
+        showValidation(QuizI18n.t('js.quiz.nameRequired'));
         return;
     }
 
@@ -419,7 +419,7 @@ async function saveQuiz() {
         || q.options.length !== optionCount || q.options.some(option => !option.trim())
         || !Number.isInteger(q.answer) || q.answer < 0 || q.answer >= optionCount);
     if (currentQuestions.length === 0 || invalidIndex !== -1) {
-        showValidation(QuizI18n.t('js.completa.il.testo.e.tutte.le.0' , optionCount, invalidIndex + 1 || 1));
+        showValidation(QuizI18n.t('js.question.incomplete' , optionCount, invalidIndex + 1 || 1));
         return;
     }
 
@@ -430,7 +430,7 @@ async function saveQuiz() {
     }));
 
     msgEl.style.display = 'none';
-    showLoading(quizId ? QuizI18n.t('js.salvataggio.modifiche') : QuizI18n.t('js.salvataggio.in.corso'));
+    showLoading(quizId ? QuizI18n.t('js.quiz.updating') : QuizI18n.t('js.quiz.saving'));
 
     try {
         const badges = globalThis.readQuizBadges();
@@ -452,11 +452,11 @@ async function saveQuiz() {
 
         if (!res.ok) {
             const err = await res.json();
-            throw new Error(err.message || QuizI18n.t('js.errore.server'));
+            throw new Error(err.message || QuizI18n.t('js.server.error'));
         }
 
         hideLoading();
-        showToast(quizId ? QuizI18n.t('js.quiz.aggiornato') : QuizI18n.t('js.quiz.salvato'));
+        showToast(quizId ? QuizI18n.t('js.quiz.updated') : QuizI18n.t('js.quiz.saved'));
         setTimeout(() => {
             globalThis.location.href = '/teacher';
         }, 1000);
@@ -505,13 +505,13 @@ async function generateQuizWithAi() {
     const includeAiImages = document.getElementById('ai-include-images-input')?.checked === true;
 
     if (!topic && !file) {
-        msgEl.textContent = QuizI18n.t('js.inserisci.un.argomento.o.carica.un.file');
+        msgEl.textContent = QuizI18n.t('js.ai.topicRequired');
         msgEl.style.display = 'block';
         return;
     }
 
     const formData = new FormData();
-    formData.append('topic', topic || QuizI18n.t('js.usa.solo.il.documento.allegato.come.fonte'));
+    formData.append('topic', topic || QuizI18n.t('js.ai.attachmentSource'));
     formData.append('numberOfQuestions', numberOfQuestions);
     formData.append('difficulty', difficulty);
     formData.append('tone', tone);
@@ -525,7 +525,7 @@ async function generateQuizWithAi() {
     msgEl.style.display = 'none';
     const formatInput = document.getElementById('quiz-format-input');
     formatInput.disabled = true;
-    showLoading(QuizI18n.t('js.generazione.quiz.con.ai.in.corso'));
+    showLoading(QuizI18n.t('js.ai.generating'));
 
     try {
         const res = await apiFetch('/api/quizzes/generate', {
@@ -534,13 +534,13 @@ async function generateQuizWithAi() {
         });
 
         if (res.status === 413) {
-            throw new Error(QuizI18n.t('js.l.allegato.supera.la.dimensione.massima.consentita'));
+            throw new Error(QuizI18n.t('js.upload.tooLarge'));
         }
         if (res.redirected && new URL(res.url).pathname === '/teacher/login') {
-            throw new Error(QuizI18n.t('js.la.sessione.e.scaduta.accedi.di.nuovo'));
+            throw new Error(QuizI18n.t('js.session.expired'));
         }
         if (res.status === 504) {
-            throw new Error(QuizI18n.t('js.la.generazione.ha.impiegato.troppo.tempo.riprova'));
+            throw new Error(QuizI18n.t('js.ai.timeout'));
         }
 
         let payload;
@@ -548,19 +548,19 @@ async function generateQuizWithAi() {
             payload = await res.json();
         } catch {
             throw new Error(res.ok
-                ? QuizI18n.t('js.il.server.ha.restituito.una.risposta.non')
-                : QuizI18n.t('js.il.server.non.ha.completato.la.richiesta' , res.status));
+                ? QuizI18n.t('js.submit.responseInvalid')
+                : QuizI18n.t('js.server.httpError' , res.status));
         }
         if (!res.ok) {
-            throw new Error(payload?.message || QuizI18n.t('js.errore.durante.la.generazione.ai'));
+            throw new Error(payload?.message || QuizI18n.t('js.ai.generationFailed'));
         }
 
         applyGeneratedQuiz(payload);
         hideLoading();
-        showToast(QuizI18n.t('js.quiz.generato.controlla.e.salva'));
+        showToast(QuizI18n.t('js.ai.generated'));
     } catch (e) {
         hideLoading();
-        msgEl.textContent = QuizI18n.t('js.errore.ai') + e.message;
+        msgEl.textContent = QuizI18n.t('js.ai.error') + e.message;
         msgEl.style.display = 'block';
     } finally {
         formatInput.disabled = false;

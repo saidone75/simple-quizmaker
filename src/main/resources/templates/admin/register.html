@@ -21,7 +21,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="#{ui.registrazione.insegnante.alice.s.simple.quiz}">Registrazione Insegnante — Alice's Simple Quiz&nbsp;Maker</title>
+    <title th:text="#{page.register.title}">Registrazione Insegnante — Alice's Simple Quiz&nbsp;Maker</title>
     <link rel="stylesheet" th:href="@{/css/main.css}">
     <script th:if="${turnstileEnabled}" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
@@ -30,10 +30,10 @@
 <nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div class="login-screen">
     <div class="login-card">
-        <h1 class="login-title"><th:block th:text="#{ui.alice.s.simple.quiz.2}">🐰 Alice's Simple Quiz</th:block>&nbsp;Maker</h1>
+        <h1 class="login-title"><th:block th:text="#{ui.brand.rabbit}">🐰 Alice's Simple Quiz</th:block>&nbsp;Maker</h1>
         <div class="error-emoji">📝</div>
-        <h2 class="login-heading"><th:block th:text="#{ui.registrazione.insegnante}">Registrazione Insegnante</th:block></h2>
-        <p class="login-sub"><th:block th:text="#{ui.crea.il.tuo.account.per.gestire.classi}">Crea il tuo account per gestire classi e quiz</th:block></p>
+        <h2 class="login-heading"><th:block th:text="#{ui.register.title}">Registrazione Insegnante</th:block></h2>
+        <p class="login-sub"><th:block th:text="#{ui.register.help}">Crea il tuo account per gestire classi e quiz</th:block></p>
 
         <div class="alert alert-error" th:if="${registerError}">
             <span th:text="${registerError}"></span>
@@ -49,12 +49,12 @@
 
             <div class="form-group">
                 <label class="form-label" for="password"><th:block th:text="#{ui.password}">Password</th:block></label>
-                <input id="password" type="password" name="password" class="input-field" placeholder="Almeno 6 caratteri" required th:placeholder="#{ui.almeno.6.caratteri}">
+                <input id="password" type="password" name="password" class="input-field" placeholder="Almeno 6 caratteri" required th:placeholder="#{ui.password.placeholder}">
             </div>
 
             <div class="form-group">
-                <label class="form-label" for="confirmPassword"><th:block th:text="#{ui.conferma.password}">Conferma password</th:block></label>
-                <input id="confirmPassword" type="password" name="confirmPassword" class="input-field" placeholder="Ripeti la password" required th:placeholder="#{ui.ripeti.la.password}">
+                <label class="form-label" for="confirmPassword"><th:block th:text="#{ui.password.confirm}">Conferma password</th:block></label>
+                <input id="confirmPassword" type="password" name="confirmPassword" class="input-field" placeholder="Ripeti la password" required th:placeholder="#{ui.password.repeat}">
             </div>
 
             <div class="form-group" th:if="${turnstileEnabled}">
@@ -62,13 +62,13 @@
             </div>
 
             <button type="submit" class="btn-start-quiz profile-password-submit">
-                <th:block th:text="#{ui.crea.account}">🚀 Crea account</th:block>
+                <th:block th:text="#{ui.register.submit}">🚀 Crea account</th:block>
             </button>
         </form>
 
         <p class="login-footer profile-password-submit">
             <a th:href="@{/teacher/login}" class="public-link">
-                <th:block th:text="#{ui.hai.gia.un.account.accedi}">← Hai già un account? Accedi</th:block>
+                <th:block th:text="#{ui.register.login}">← Hai già un account? Accedi</th:block>
             </a>
         </p>
     </div>

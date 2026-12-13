@@ -42,7 +42,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, Object>> handleAccessDenied(AccessDeniedException ex) {
-        return errorResponse(HttpStatus.FORBIDDEN, Messages.text("backend.accesso.non.consentito"));
+        return errorResponse(HttpStatus.FORBIDDEN, Messages.text("backend.access.denied"));
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
@@ -67,7 +67,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {
         log.error("Errore non gestito", ex);
-        return errorResponse(HttpStatus.INTERNAL_SERVER_ERROR, Messages.text("backend.errore.interno.del.server"));
+        return errorResponse(HttpStatus.INTERNAL_SERVER_ERROR, Messages.text("backend.server.error"));
     }
 
     private ResponseEntity<Map<String, Object>> errorResponse(HttpStatus status, String message) {

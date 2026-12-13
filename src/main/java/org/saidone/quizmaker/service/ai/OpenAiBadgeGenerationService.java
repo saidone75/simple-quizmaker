@@ -38,7 +38,7 @@ public class OpenAiBadgeGenerationService {
     @PreAuthorize("@teacherAuthorizationPolicy.isTeacher(#teacher) && #teacher.aiEnabled")
     public List<QuizBadgeDefinition> generate(QuizBadgeGenerationRequest request, Teacher teacher) {
         if (!StringUtils.hasText(apiKey)) {
-            throw new IllegalStateException(Messages.text("backend.chiave.api.di.openai.non.configurata"));
+            throw new IllegalStateException(Messages.text("backend.ai.key.missing"));
         }
         val payload = buildPayload(request);
         try {
@@ -47,7 +47,7 @@ public class OpenAiBadgeGenerationService {
                     .contentType(MediaType.APPLICATION_JSON).body(payload).retrieve().body(String.class);
             return parseBadges(response);
         } catch (RestClientException ex) {
-            throw new IllegalStateException(Messages.text("backend.non.riesco.a.generare.i.badge.al.momento"), ex);
+            throw new IllegalStateException(Messages.text("backend.ai.badges.failed"), ex);
         }
     }
 
@@ -99,7 +99,7 @@ public class OpenAiBadgeGenerationService {
         try {
             return objectMapper.writeValueAsString(request);
         } catch (JsonProcessingException ex) {
-            throw new IllegalArgumentException(Messages.text("backend.richiesta.badge.non.valida"), ex);
+            throw new IllegalArgumentException(Messages.text("backend.badge.request.invalid"), ex);
         }
     }
 
@@ -108,16 +108,16 @@ public class OpenAiBadgeGenerationService {
             val choice = objectMapper.readTree(response).path("choices").path(0);
             val message = choice.path("message");
             if ("length".equals(choice.path("finish_reason").asText()) || !message.path("refusal").asText("").isBlank()) {
-                throw new IllegalArgumentException(Messages.text("backend.risposta.incompleta.o.non.disponibile"));
+                throw new IllegalArgumentException(Messages.text("backend.ai.response.unavailable"));
             }
             val nodes = objectMapper.readTree(message.path("content").asText()).path("badges");
             if (!nodes.isArray() || nodes.size() < 2 || nodes.size() > 4) {
-                throw new IllegalArgumentException(Messages.text("backend.numero.di.badge.non.valido"));
+                throw new IllegalArgumentException(Messages.text("backend.badges.count.invalid"));
             }
             val badges = new ArrayList<QuizBadgeDefinition>();
             for (val node : nodes) {
                 if (!node.path("minimumPercentage").isIntegralNumber() || !node.path("minimumPercentage").canConvertToInt()) {
-                    throw new IllegalArgumentException(Messages.text("backend.soglia.non.valida"));
+                    throw new IllegalArgumentException(Messages.text("backend.badge.threshold.invalid"));
                 }
                 badges.add(new QuizBadgeDefinition(UUID.randomUUID().toString(), node.path("name").asText(),
                         node.path("emoji").asText(), node.path("minimumPercentage").intValue()));
@@ -127,7 +127,7 @@ public class OpenAiBadgeGenerationService {
             }
             return QuizBadgeDefinition.normalize(badges);
         } catch (Exception ex) {
-            throw new IllegalStateException(Messages.text("backend.lai.non.ha.restituito.badge.validi.riprova.o"), ex);
+            throw new IllegalStateException(Messages.text("backend.ai.badges.invalid"), ex);
         }
     }
 

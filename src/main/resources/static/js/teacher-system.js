@@ -65,8 +65,8 @@
             if (!form || !deleteTeacherModal || !deleteTeacherModalSub || !deleteTeacherConfirmBtn) {
                 return;
             }
-            const username = form.dataset.username || QuizI18n.t('js.questo.insegnante');
-            deleteTeacherModalSub.textContent = QuizI18n.t('js.stai.per.eliminare.0.questa.azione.non' , username);
+            const username = form.dataset.username || QuizI18n.t('js.teacher.fallback');
+            deleteTeacherModalSub.textContent = QuizI18n.t('js.delete.confirm' , username);
             deleteTeacherConfirmBtn.onclick = () => form.submit();
             deleteTeacherModal.style.display = 'flex';
         });

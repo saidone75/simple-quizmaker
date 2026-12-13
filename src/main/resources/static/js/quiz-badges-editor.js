@@ -18,11 +18,11 @@
         row.dataset.badgeId = id;
 
         const fields = [
-            { key: 'name', label: QuizI18n.t('js.nome.del.premio'), type: 'text', maxLength: 80,
-                placeholder: QuizI18n.t('js.genio.dei.quiz'), value: badge?.name || '' },
+            { key: 'name', label: QuizI18n.t('js.badge.name'), type: 'text', maxLength: 80,
+                placeholder: QuizI18n.t('js.badge.name.example'), value: badge?.name || '' },
             { key: 'emoji', label: 'Emoji', type: 'text', maxLength: 16,
                 placeholder: '🗺️', value: badge?.emoji || '🏅' },
-            { key: 'minimumPercentage', label: QuizI18n.t('js.risposte.corrette'), type: 'number',
+            { key: 'minimumPercentage', label: QuizI18n.t('js.badge.threshold'), type: 'number',
                 value: badge?.minimumPercentage ?? 80 }
         ];
         for (const field of fields) {
@@ -52,7 +52,7 @@
         remove.type = 'button';
         remove.className = 'btn-icon-action btn-delete-quiz';
         remove.textContent = '🗑';
-        remove.setAttribute('aria-label', QuizI18n.t('js.rimuovi.questo.premio'));
+        remove.setAttribute('aria-label', QuizI18n.t('js.badge.remove'));
         remove.addEventListener('click', () => {
             row.remove();
             updateControls();
@@ -76,7 +76,7 @@
                 if (!input.checkValidity() || !input.value.trim()) {
                     input.focus();
                     input.reportValidity();
-                    throw new Error(QuizI18n.t('js.completa.ogni.badge.con.nome.emoji.e'));
+                    throw new Error(QuizI18n.t('js.badge.incomplete'));
                 }
             }
             return {
@@ -94,17 +94,17 @@
         const title = document.getElementById('quiz-title-input').value.trim();
         generationMessage.hidden = false;
         if (!title) {
-            generationMessage.textContent = QuizI18n.t('js.inserisci.prima.il.titolo.del.quiz');
+            generationMessage.textContent = QuizI18n.t('js.badge.titleRequired');
             return;
         }
         if (list.children.length >= 8) {
-            generationMessage.textContent = QuizI18n.t('js.hai.gia.8.premi.rimuovine.qualcuno.per');
+            generationMessage.textContent = QuizI18n.t('js.badge.limitHint');
             return;
         }
         generateButton.disabled = true;
         const saveButton = document.getElementById('save-btn');
         if (saveButton) saveButton.disabled = true;
-        generationMessage.textContent = QuizI18n.t('js.sto.preparando.premi.a.tema.anche.per');
+        generationMessage.textContent = QuizI18n.t('js.badge.generating');
         try {
             const questionTexts = (typeof currentQuestions !== 'undefined' ? currentQuestions : [])
                 .map(q => q.text.trim()).filter(Boolean).slice(0, 30).map(text => text.slice(0, 500));
@@ -113,15 +113,15 @@
                 body: JSON.stringify({ title: title.slice(0, 200), questionTexts })
             });
             const payload = await response.json();
-            if (!response.ok) throw new Error(payload.message || QuizI18n.t('js.non.riesco.a.generare.i.premi.riprova'));
-            if (!Array.isArray(payload)) throw new Error(QuizI18n.t('js.le.proposte.ricevute.non.sono.valide'));
+            if (!response.ok) throw new Error(payload.message || QuizI18n.t('js.badge.generateFailed'));
+            if (!Array.isArray(payload)) throw new Error(QuizI18n.t('js.badge.suggestions.invalid'));
             const available = 8 - list.children.length;
             const proposals = payload.slice(0, available);
             proposals.forEach(addBadge);
-            generationMessage.textContent = QuizI18n.t('js.0.proposte.aggiunte.controlla.nomi.e.soglie' , proposals.length)
-                + (payload.length > available ? QuizI18n.t('js.e.stato.raggiunto.il.limite.di.8') : '');
+            generationMessage.textContent = QuizI18n.t('js.badge.suggestions.added' , proposals.length)
+                + (payload.length > available ? QuizI18n.t('js.badge.limitReached') : '');
         } catch (error) {
-            generationMessage.textContent = error.message || QuizI18n.t('js.non.riesco.a.generare.i.premi.puoi');
+            generationMessage.textContent = error.message || QuizI18n.t('js.badge.generateManually');
         } finally {
             generateButton.disabled = false;
             if (saveButton) saveButton.disabled = false;

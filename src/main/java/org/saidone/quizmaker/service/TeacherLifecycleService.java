@@ -47,17 +47,17 @@ public class TeacherLifecycleService {
     @PreAuthorize("@teacherAuthorizationPolicy.isAdmin(#actingTeacher)")
     public void deleteTeacherCompletely(UUID targetTeacherId, Teacher actingTeacher) {
         if (targetTeacherId == null) {
-            throw new IllegalArgumentException(Messages.text("backend.insegnante.non.valido"));
+            throw new IllegalArgumentException(Messages.text("backend.teacher.invalid"));
         }
         if (actingTeacher.getId().equals(targetTeacherId)) {
-            throw new IllegalArgumentException(Messages.text("backend.non.puoi.eliminare.l.utente.attualmente.loggato"));
+            throw new IllegalArgumentException(Messages.text("backend.teacher.deleteSelf"));
         }
         if (teacherRepository.countByIdNot(targetTeacherId) == 0) {
-            throw new IllegalArgumentException(Messages.text("backend.impossibile.eliminare.l.ultimo.insegnante"));
+            throw new IllegalArgumentException(Messages.text("backend.teacher.lastAccount"));
         }
 
         val targetTeacher = teacherRepository.findById(targetTeacherId)
-                .orElseThrow(() -> new IllegalArgumentException(Messages.text("backend.insegnante.non.trovato")));
+                .orElseThrow(() -> new IllegalArgumentException(Messages.text("backend.teacher.notFound")));
 
         quizSubmissionRepository.deleteAllByStudentTeacherOrQuizTeacher(targetTeacher, targetTeacher);
         studentQuizAttemptRepository.deleteAllByStudentTeacher(targetTeacher);

@@ -22,7 +22,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title th:text="${(publicQuiz.title + #messages.msg('ui.alices.simple.quiz.maker'))}">Quiz anonimo</title>
+    <title th:text="${(publicQuiz.title + #messages.msg('ui.brand.publicSuffix'))}">Quiz anonimo</title>
     <link rel="stylesheet" th:href="@{/css/main.css}">
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
@@ -35,8 +35,8 @@
 <div id="public-quiz-data" th:attr="data-quiz-json=${publicQuizJson}" hidden></div>
 <script th:src="@{/js/game-sounds.js}"></script>
 <script th:src="@{/js/quiz-celebration.js}"></script>
-<script th:src="@{/js/main.js(v=i18n-1)}"></script>
-<script th:src="@{/js/quiz-player.js(v=i18n-1)}"></script>
+<script th:src="@{/js/main.js(v=i18n-2)}"></script>
+<script th:src="@{/js/quiz-player.js(v=i18n-2)}"></script>
 <script th:src="@{/js/public-quiz.js(v=public-completion-1)}"></script>
 </body>
 </html>

@@ -32,25 +32,25 @@
             });
 
             if (!response.ok) {
-                statusLabel.textContent = QuizI18n.t('js.errore.caricamento.log') + response.status + ')';
+                statusLabel.textContent = QuizI18n.t('js.logs.error') + response.status + ')';
                 return;
             }
 
             const payload = await response.json();
-            pathLabel.textContent = QuizI18n.t('js.percorso.log') + (payload.path || '-');
+            pathLabel.textContent = QuizI18n.t('js.logs.path') + (payload.path || '-');
 
             if (payload.warning) {
                 statusLabel.textContent = payload.warning;
             } else if (refreshPaused) {
-                statusLabel.textContent = QuizI18n.t('js.refresh.in.pausa');
+                statusLabel.textContent = QuizI18n.t('js.logs.paused');
             } else {
                 statusLabel.textContent = QuizI18n.t('js.updated.prefix') + new Date().toLocaleTimeString(document.documentElement.lang);
             }
 
-            logContainer.textContent = (payload.lines || []).join('\n') || QuizI18n.t('js.nessuna.riga.disponibile');
+            logContainer.textContent = (payload.lines || []).join('\n') || QuizI18n.t('js.logs.empty');
             logContainer.scrollTop = logContainer.scrollHeight;
         } catch (error) {
-            statusLabel.textContent = QuizI18n.t('js.errore.rete.durante.il.caricamento.dei.log');
+            statusLabel.textContent = QuizI18n.t('js.logs.networkError');
         }
     };
 
@@ -61,10 +61,10 @@
                 clearInterval(refreshIntervalId);
                 refreshIntervalId = null;
             }
-            toggleRefreshBtn.textContent = QuizI18n.t('js.riprendi.refresh');
-            statusLabel.textContent = QuizI18n.t('js.refresh.in.pausa');
+            toggleRefreshBtn.textContent = QuizI18n.t('js.logs.resume');
+            statusLabel.textContent = QuizI18n.t('js.logs.paused');
         } else {
-            toggleRefreshBtn.textContent = QuizI18n.t('ui.stop.refresh');
+            toggleRefreshBtn.textContent = QuizI18n.t('ui.logs.pause');
             loadLogs();
             refreshIntervalId = setInterval(loadLogs, 2000);
         }
@@ -73,12 +73,12 @@
     const copyLogsToClipboard = async () => {
         try {
             await navigator.clipboard.writeText(logContainer.textContent || '');
-            copyLogsBtn.textContent = QuizI18n.t('js.copiato');
+            copyLogsBtn.textContent = QuizI18n.t('js.clipboard.copied');
             setTimeout(() => {
-                copyLogsBtn.textContent = QuizI18n.t('ui.copia.log');
+                copyLogsBtn.textContent = QuizI18n.t('ui.logs.copy');
             }, 1400);
         } catch (error) {
-            statusLabel.textContent = QuizI18n.t('js.clipboard.non.disponibile.nel.browser');
+            statusLabel.textContent = QuizI18n.t('js.clipboard.unavailable');
         }
     };
 

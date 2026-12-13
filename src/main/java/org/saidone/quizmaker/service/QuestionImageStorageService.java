@@ -64,11 +64,11 @@ public class QuestionImageStorageService {
     @PreAuthorize("@teacherAuthorizationPolicy.isTeacher(#teacher)")
     public QuestionImageUploadDto store(MultipartFile file, Teacher teacher) {
         if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException(Messages.text("js.seleziona.un.file.immagine.da.caricare"));
+            throw new IllegalArgumentException(Messages.text("js.image.selectFile"));
         }
         val extension = detectImageExtension(file);
         if (extension == null) {
-            throw new IllegalArgumentException(Messages.text("backend.il.file.selezionato.non.e.un.immagine.valida"));
+            throw new IllegalArgumentException(Messages.text("backend.image.invalid"));
         }
 
         try {
@@ -80,7 +80,7 @@ public class QuestionImageStorageService {
             val destination = baseDir.resolve(fileName).normalize();
 
             if (!destination.startsWith(baseDir)) {
-                throw new IllegalStateException(Messages.text("backend.percorso.di.destinazione.non.valido"));
+                throw new IllegalStateException(Messages.text("backend.image.destination.invalid"));
             }
 
             var completed = false;
@@ -118,7 +118,7 @@ public class QuestionImageStorageService {
                 if (created && !completed) removeUploadedBinary(destination);
             }
         } catch (IOException exception) {
-            throw new IllegalStateException(Messages.text("backend.errore.durante.il.salvataggio.del.file.immagine"), exception);
+            throw new IllegalStateException(Messages.text("backend.image.saveFailed"), exception);
         }
     }
 
@@ -145,7 +145,7 @@ public class QuestionImageStorageService {
             }
             return resource;
         } catch (MalformedURLException exception) {
-            throw new IllegalStateException(Messages.text("backend.percorso.file.immagine.non.valido"), exception);
+            throw new IllegalStateException(Messages.text("backend.image.path.invalid"), exception);
         }
     }
 

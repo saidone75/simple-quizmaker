@@ -33,7 +33,7 @@ public class StudentDto {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class CreateRequest {
-        @NotBlank(message = "{backend.il.nome.dello.studente.e.obbligatorio}")
+        @NotBlank(message = "{backend.student.name.required}")
         private String fullName;
     }
 

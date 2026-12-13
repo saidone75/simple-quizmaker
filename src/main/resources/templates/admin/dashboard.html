@@ -22,7 +22,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="quizmaker-theme-preference" th:content="${teacherThemePreference}">
-    <title th:text="#{ui.dashboard.alice.s.simple.quiz}">Dashboard — Alice's Simple Quiz&nbsp;Maker</title>
+    <title th:text="#{page.dashboard.title}">Dashboard — Alice's Simple Quiz&nbsp;Maker</title>
     <script th:src="@{/js/theme-init.js}"></script>
     <link rel="stylesheet" th:href="@{/css/main.css}">
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
@@ -31,7 +31,7 @@
 <nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div id="screen-admin" class="screen active screen-admin">
     <div class="topbar">
-        <span class="topbar-title"><th:block th:text="#{ui.alice.s.simple.quiz.2}">🐰 Alice's Simple Quiz</th:block>&nbsp;Maker</span>
+        <span class="topbar-title"><th:block th:text="#{ui.brand.rabbit}">🐰 Alice's Simple Quiz</th:block>&nbsp;Maker</span>
         <div class="topbar-actions">
             <span class="topbar-badge" sec:authentication="name">admin</span>
             <form th:action="@{/teacher/logout}" method="post" class="topbar-inline-form">
@@ -46,56 +46,56 @@
             <a th:href="@{/teacher/quiz/new}" class="btn-hero btn-teacher">
                 <span class="btn-icon">✏️</span>
                 <span>
-                    <span class="btn-label"><th:block th:text="#{ui.crea.nuovo.quiz}">Crea nuovo quiz</th:block></span>
-                    <span class="btn-desc"><th:block th:text="#{ui.aggiungi.un.nuovo.quiz.per.la.classe}">Aggiungi un nuovo quiz per la classe</th:block></span>
+                    <span class="btn-label"><th:block th:text="#{ui.dashboard.create}">Crea nuovo quiz</th:block></span>
+                    <span class="btn-desc"><th:block th:text="#{ui.dashboard.create.help}">Aggiungi un nuovo quiz per la classe</th:block></span>
                 </span>
             </a>
             <a th:href="@{/teacher/students}" class="btn-hero btn-student">
                 <span class="btn-icon">👨‍🎓</span>
                 <span>
-                    <span class="btn-label"><th:block th:text="#{ui.studenti.della.classe}">Studenti della classe</th:block></span>
-                    <span class="btn-desc"><th:block th:text="#{ui.gestisci.elenco.e.password.degli.studenti}">Gestisci elenco e password degli studenti</th:block></span>
+                    <span class="btn-label"><th:block th:text="#{ui.dashboard.students}">Studenti della classe</th:block></span>
+                    <span class="btn-desc"><th:block th:text="#{ui.dashboard.students.help}">Gestisci elenco e password degli studenti</th:block></span>
                 </span>
             </a>
             <a th:href="@{/teacher/results}" class="btn-hero btn-teacher">
                 <span class="btn-icon">🧾</span>
                 <span>
-                    <span class="btn-label"><th:block th:text="#{ui.risultati.quiz.2}">Risultati quiz</th:block></span>
-                    <span class="btn-desc"><th:block th:text="#{ui.visualizza.punteggi.e.sblocca.tentativi}">Visualizza punteggi e sblocca tentativi</th:block></span>
+                    <span class="btn-label"><th:block th:text="#{ui.dashboard.results}">Risultati quiz</th:block></span>
+                    <span class="btn-desc"><th:block th:text="#{ui.dashboard.results.help}">Visualizza punteggi e sblocca tentativi</th:block></span>
                 </span>
             </a>
             <a th:href="@{/teacher/profile}" class="btn-hero btn-student">
                 <span class="btn-icon">👩‍🏫</span>
                 <span>
-                    <span class="btn-label"><th:block th:text="#{ui.il.mio.profilo.2}">Il mio profilo</th:block></span>
-                    <span class="btn-desc"><th:block th:text="#{ui.aggiorna.password.e.preferenze}">Aggiorna password e preferenze</th:block></span>
+                    <span class="btn-label"><th:block th:text="#{ui.dashboard.profile}">Il mio profilo</th:block></span>
+                    <span class="btn-desc"><th:block th:text="#{ui.profile.preferences.help}">Aggiorna password e preferenze</th:block></span>
                 </span>
             </a>
             <a th:href="@{/student/login}" target="_blank" class="btn-hero btn-student">
                 <span class="btn-icon">🎒</span>
                 <span>
-                    <span class="btn-label"><th:block th:text="#{ui.vedi.pagina.alunni}">Vedi pagina alunni</th:block></span>
-                    <span class="btn-desc"><th:block th:text="#{ui.apri.la.pagina.degli.alunni.in.una}">Apri la pagina degli alunni in una nuova scheda</th:block></span>
+                    <span class="btn-label"><th:block th:text="#{ui.dashboard.studentPage}">Vedi pagina alunni</th:block></span>
+                    <span class="btn-desc"><th:block th:text="#{ui.dashboard.studentPage.help}">Apri la pagina degli alunni in una nuova scheda</th:block></span>
                 </span>
             </a>
         </div>
 
-        <div class="section-label"><th:block th:text="#{ui.quiz.attivi}">Quiz attivi (</th:block><span th:text="${quizzes.size()}">0</span>)</div>
+        <div class="section-label"><th:block th:text="#{ui.quizzes.active.count}">Quiz attivi (</th:block><span th:text="${quizzes.size()}">0</span>)</div>
 
         <div id="manage-list" class="manage-list" th:if="${!quizzes.isEmpty()}">
             <div class="manage-card" th:each="quiz : ${quizzes}">
                 <span class="manage-card-icon" th:text="${quiz.emoji}">🦕</span>
                 <div class="manage-card-info">
-                    <div class="manage-card-title" th:text="${quiz.title}"><th:block th:text="#{ui.label.title}">Titolo</th:block></div>
+                    <div class="manage-card-title" th:text="${quiz.title}"><th:block th:text="#{ui.quiz.title}">Titolo</th:block></div>
                     <div class="manage-card-meta" th:if="${quiz.createdByUsername == #authentication.name}">
-                        <th:block th:text="#{ui.creato.il}">Creato il</th:block> <span th:text="${#temporals.format(quiz.createdAt, 'dd/MM/yyyy')}">01/01/2024</span>
+                        <th:block th:text="#{ui.quiz.createdAt}">Creato il</th:block> <span th:text="${#temporals.format(quiz.createdAt, 'dd/MM/yyyy')}">01/01/2024</span>
                     </div>
                     <div class="manage-card-meta" th:if="${quiz.createdByUsername != #authentication.name}">
-                        <th:block th:text="#{ui.creato.da}">Creato da</th:block> <span th:text="${quiz.createdByUsername}">admin</span>
+                        <th:block th:text="#{ui.quiz.createdBy}">Creato da</th:block> <span th:text="${quiz.createdByUsername}">admin</span>
                         il <span th:text="${#temporals.format(quiz.createdAt, 'dd/MM/yyyy')}">01/01/2024</span>
                     </div>
                     <div class="manage-card-meta" th:if="${quiz.modifiedByUsername != null and !#strings.isEmpty(quiz.modifiedByUsername)}">
-                        <th:block th:text="#{ui.modificato.da}">Modificato da</th:block> <span th:text="${quiz.modifiedByUsername}">admin</span>
+                        <th:block th:text="#{ui.quiz.modifiedBy}">Modificato da</th:block> <span th:text="${quiz.modifiedByUsername}">admin</span>
                         il <span th:text="${#temporals.format(quiz.modifiedAt, 'dd/MM/yyyy')}">01/01/2024</span>
                     </div>
                 </div>
@@ -103,45 +103,45 @@
                     <a th:if="${teacherPublicQuizzesEnabled}" class="btn-icon-action btn-retry-home"
                        th:href="@{/teacher/quiz/{id}/public(id=${quiz.id})}"
                        title="Accesso anonimo"
-                       aria-label="Configura accesso anonimo" th:title="#{ui.accesso.anonimo.2}" th:aria-label="#{ui.configura.accesso.anonimo}">🥷</a>
+                       aria-label="Configura accesso anonimo" th:title="#{ui.anonymous.title}" th:aria-label="#{ui.anonymous.configure}">🥷</a>
                     <label class="btn-icon-action btn-publish-toggle"
                            th:for="${'publish-toggle-' + quiz.id}"
-                           th:aria-label="${((quiz.published ? #messages.msg('ui.nascondi.agli.studenti') : #messages.msg('ui.pubblica.per.gli.studenti')) + quiz.title)}"
-                           th:title="${(quiz.published ? #messages.msg('ui.nascondi.agli.studenti.2') : #messages.msg('ui.pubblica.per.gli.studenti.2'))}">
+                           th:aria-label="${((quiz.published ? #messages.msg('ui.quiz.hideLabel') : #messages.msg('ui.quiz.publishTarget')) + quiz.title)}"
+                           th:title="${(quiz.published ? #messages.msg('ui.quiz.hide') : #messages.msg('ui.quiz.publish'))}">
                         <span class="visually-hidden"
-                              th:text="${(#messages.msg('ui.stato.pubblicazione.per.quiz') + quiz.title)}">Stato pubblicazione quiz</span>
+                              th:text="${(#messages.msg('ui.quiz.publication.status') + quiz.title)}">Stato pubblicazione quiz</span>
                         <input type="checkbox"
                                th:id="${'publish-toggle-' + quiz.id}"
                                th:checked="${quiz.published}"
                                th:data-id="${quiz.id}"
                                class="js-toggle-publication">
                     </label>
-                    <a th:href="@{/teacher/quiz/{id}/edit(id=${quiz.id})}" class="btn-icon-action btn-edit-quiz" th:aria-disabled="${quiz.published}" title="Modifica" th:title="#{ui.modifica}">✏️</a>
+                    <a th:href="@{/teacher/quiz/{id}/edit(id=${quiz.id})}" class="btn-icon-action btn-edit-quiz" th:aria-disabled="${quiz.published}" title="Modifica" th:title="#{ui.edit}">✏️</a>
                     <button sec:authorize="hasRole('ADMIN')"
                             th:if="${!#lists.isEmpty(shareTeachers)}"
                             class="btn-icon-action btn-share-quiz js-open-share-modal"
                             title="Invia ad altri insegnanti"
                             th:data-id="${quiz.id}"
-                            th:data-title="${quiz.title}" th:title="#{ui.invia.ad.altri.insegnanti}">📤</button>
+                            th:data-title="${quiz.title}" th:title="#{ui.quiz.share}">📤</button>
                     <button class="btn-icon-action btn-archive-quiz js-toggle-archive" th:aria-disabled="${quiz.published}" title="Archivia"
                             th:data-id="${quiz.id}"
-                            th:data-title="${quiz.title}" th:title="#{ui.archivia}">🗄️</button>
+                            th:data-title="${quiz.title}" th:title="#{ui.archive}">🗄️</button>
                     <button class="btn-icon-action btn-delete-quiz js-open-delete-modal" th:aria-disabled="${quiz.published}" title="Elimina"
                             th:data-id="${quiz.id}"
-                            th:data-title="${quiz.title}" th:title="#{ui.elimina.2}">🗑</button>
+                            th:data-title="${quiz.title}" th:title="#{ui.delete}">🗑</button>
                 </div>
             </div>
         </div>
 
         <div class="manage-empty" th:if="${quizzes.isEmpty()}">
             <span>📭</span>
-            <th:block th:text="#{ui.nessun.quiz.attivo.creane.uno}">Nessun quiz attivo. Creane uno!</th:block>
+            <th:block th:text="#{ui.dashboard.quizzes.empty}">Nessun quiz attivo. Creane uno!</th:block>
         </div>
 
 
         <details class="archived-quizzes-accordion" th:if="${!archivedQuizzes.isEmpty()}">
             <summary>
-                <span><th:block th:text="#{ui.quiz.archiviati}">🗂️ Quiz archiviati (</th:block><span th:text="${archivedQuizzes.size()}">0</span>)</span>
+                <span><th:block th:text="#{ui.quizzes.archived.count}">🗂️ Quiz archiviati (</th:block><span th:text="${archivedQuizzes.size()}">0</span>)</span>
                 <span class="archived-accordion-icon">▾</span>
             </summary>
 
@@ -149,21 +149,21 @@
                 <div class="manage-card" th:each="quiz : ${archivedQuizzes}">
                     <span class="manage-card-icon" th:text="${quiz.emoji}">🦕</span>
                     <div class="manage-card-info">
-                        <div class="manage-card-title" th:text="${quiz.title}"><th:block th:text="#{ui.label.title}">Titolo</th:block></div>
-                        <div class="manage-card-meta"><th:block th:text="#{ui.quiz.archiviato.non.visibile.agli.studenti.e}">Quiz archiviato (non visibile agli studenti e nei risultati)</th:block></div>
+                        <div class="manage-card-title" th:text="${quiz.title}"><th:block th:text="#{ui.quiz.title}">Titolo</th:block></div>
+                        <div class="manage-card-meta"><th:block th:text="#{ui.quiz.archived.help}">Quiz archiviato (non visibile agli studenti e nei risultati)</th:block></div>
                     </div>
                     <div class="manage-card-actions">
                         <button class="btn-icon-action btn-restore-quiz js-toggle-archive" title="Riattiva quiz"
                                 th:data-id="${quiz.id}"
                                 th:data-title="${quiz.title}"
-                                data-archived="true" th:title="#{ui.riattiva.quiz}">♻️</button>
+                                data-archived="true" th:title="#{ui.quiz.restore}">♻️</button>
                     </div>
                 </div>
             </div>
         </details>
 
         <div class="admin-about-footer" sec:authorize="hasRole('ADMIN')">
-            <a th:href="@{/teacher/system}" class="admin-about-link"><th:block th:text="#{ui.pagina.di.amministrazione}">Pagina di amministrazione</th:block></a>
+            <a th:href="@{/teacher/system}" class="admin-about-link"><th:block th:text="#{ui.system.help}">Pagina di amministrazione</th:block></a>
         </div>
     </div>
 </div>
@@ -171,11 +171,11 @@
 <div id="delete-modal" class="modal-overlay" style="display:none">
     <div class="modal-box">
         <span class="modal-emoji">🗑️</span>
-        <p class="modal-title"><th:block th:text="#{ui.eliminare.il.quiz}">Eliminare il quiz?</th:block></p>
+        <p class="modal-title"><th:block th:text="#{ui.quiz.delete.confirm}">Eliminare il quiz?</th:block></p>
         <p class="modal-sub" id="modal-sub-text"></p>
         <div class="modal-btns">
-            <button class="btn-modal btn-modal-cancel" id="close-delete-modal-btn"><th:block th:text="#{ui.annulla}">Annulla</th:block></button>
-            <button class="btn-modal btn-modal-confirm" id="modal-confirm-btn"><th:block th:text="#{ui.elimina.2}">Elimina</th:block></button>
+            <button class="btn-modal btn-modal-cancel" id="close-delete-modal-btn"><th:block th:text="#{ui.cancel}">Annulla</th:block></button>
+            <button class="btn-modal btn-modal-confirm" id="modal-confirm-btn"><th:block th:text="#{ui.delete}">Elimina</th:block></button>
         </div>
     </div>
 </div>
@@ -183,12 +183,12 @@
 <div id="share-modal" class="modal-overlay" style="display:none">
     <div class="modal-box modal-box-share">
         <span class="modal-emoji">📤</span>
-        <p class="modal-title"><th:block th:text="#{ui.invia.quiz.agli.insegnanti}">Invia quiz agli insegnanti</th:block></p>
+        <p class="modal-title"><th:block th:text="#{ui.share.title}">Invia quiz agli insegnanti</th:block></p>
         <p class="modal-sub" id="share-modal-sub-text"></p>
         <div class="share-grid">
             <label class="share-option share-option-all">
                 <input type="checkbox" id="share-select-all">
-                <span><th:block th:text="#{ui.seleziona.tutti}">Seleziona tutti</th:block></span>
+                <span><th:block th:text="#{ui.share.selectAll}">Seleziona tutti</th:block></span>
             </label>
             <div id="share-teachers-list" class="share-list">
                 <label class="share-option" th:each="teacher : ${shareTeachers}">
@@ -198,17 +198,17 @@
             </div>
         </div>
         <div class="modal-btns">
-            <button class="btn-modal btn-modal-cancel" id="close-share-modal-btn"><th:block th:text="#{ui.annulla}">Annulla</th:block></button>
-            <button class="btn-modal btn-modal-share" id="share-modal-confirm-btn"><th:block th:text="#{ui.label.send}">Invia</th:block></button>
+            <button class="btn-modal btn-modal-cancel" id="close-share-modal-btn"><th:block th:text="#{ui.cancel}">Annulla</th:block></button>
+            <button class="btn-modal btn-modal-share" id="share-modal-confirm-btn"><th:block th:text="#{ui.send}">Invia</th:block></button>
         </div>
     </div>
 </div>
 
-<script th:src="@{/js/main.js(v=i18n-1)}"></script>
+<script th:src="@{/js/main.js(v=i18n-2)}"></script>
 <meta name="quizmaker-csrf-token" th:content="${_csrf.token}">
 <meta name="quizmaker-csrf-header" th:content="${_csrf.headerName}">
 <div id="dashboard-page-data" th:attr="data-is-admin=${isAdmin}" hidden></div>
-<script th:src="@{/js/admin-dashboard.js(v=i18n-1)}"></script>
+<script th:src="@{/js/admin-dashboard.js(v=i18n-2)}"></script>
 
 </body>
 </html>

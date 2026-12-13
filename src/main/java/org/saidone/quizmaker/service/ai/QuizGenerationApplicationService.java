@@ -63,19 +63,19 @@ public class QuizGenerationApplicationService {
                 log.warn("Tentativo generazione quiz {} di {} fallito", i, attempts, ex);
             }
         }
-        throw new IllegalStateException(Messages.text("backend.impossibile.generare.il.quiz.con.l.ai.al"), lastError);
+        throw new IllegalStateException(Messages.text("backend.ai.quiz.failed"), lastError);
     }
 
     private void validateRequestLimits(QuizGenerationRequestDto request) {
         if (request == null || request.getNumberOfQuestions() == null || request.getNumberOfQuestions() < 1
                 || request.getQuestionType() == null || request.getNumberOfOptions() == null
                 || request.getNumberOfOptions() < 2 || request.getNumberOfOptions() > 4) {
-            throw new IllegalStateException(Messages.text("backend.richiesta.di.generazione.non.valida"));
+            throw new IllegalStateException(Messages.text("backend.generation.request.invalid"));
         }
 
         int effectiveMaxQuestions = Math.max(1, maxQuestionsPerRequest);
         if (request.getNumberOfQuestions() > effectiveMaxQuestions) {
-            throw new IllegalStateException(String.format(Messages.text("backend.numero.massimo.domande.superato.limite.d"), effectiveMaxQuestions));
+            throw new IllegalStateException(String.format(Messages.text("backend.questions.tooMany"), effectiveMaxQuestions));
         }
     }
 
@@ -89,7 +89,7 @@ public class QuizGenerationApplicationService {
 
     private void sanitize(QuizDto.Request generated, QuizGenerationRequestDto request) {
         if (generated == null || generated.getQuestions() == null || generated.getQuestions().isEmpty()) {
-            throw new IllegalStateException(Messages.text("backend.l.ia.non.ha.generato.domande.valide"));
+            throw new IllegalStateException(Messages.text("backend.ai.questions.invalid"));
         }
         if (!StringUtils.hasText(generated.getTitle())) {
             generated.setTitle("Quiz generato dall'IA");
@@ -104,7 +104,7 @@ public class QuizGenerationApplicationService {
                 .toList());
 
         if (generated.getQuestions().isEmpty()) {
-            throw new IllegalStateException(Messages.text("backend.l.ia.non.ha.generato.domande.utilizzabili"));
+            throw new IllegalStateException(Messages.text("backend.ai.questions.unusable"));
         }
     }
 

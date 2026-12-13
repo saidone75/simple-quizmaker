@@ -22,7 +22,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="quizmaker-theme-preference" th:content="${teacherThemePreference}">
-    <title th:text="#{ui.risultati.quiz.alice.s.simple.quiz.maker}">Risultati quiz — Alice's Simple Quiz Maker</title>
+    <title th:text="#{page.results.title}">Risultati quiz — Alice's Simple Quiz Maker</title>
     <script th:src="@{/js/theme-init.js}"></script>
     <link rel="stylesheet" th:href="@{/css/main.css}">
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
@@ -31,9 +31,9 @@
 <nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div id="screen-admin" class="screen active screen-admin">
     <div class="topbar">
-        <span class="topbar-title"><th:block th:text="#{ui.risultati.quiz}">🧾 Risultati quiz</th:block></span>
+        <span class="topbar-title"><th:block th:text="#{ui.results.heading}">🧾 Risultati quiz</th:block></span>
         <div class="topbar-actions">
-            <a th:href="@{/teacher}" class="topbar-back"><th:block th:text="#{ui.dashboard}">← Dashboard</th:block></a>
+            <a th:href="@{/teacher}" class="topbar-back"><th:block th:text="#{ui.nav.dashboard}">← Dashboard</th:block></a>
             <span class="topbar-badge" sec:authentication="name">teacher</span>
             <form th:action="@{/teacher/logout}" method="post" class="topbar-inline-form">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
@@ -51,7 +51,7 @@
                         <span th:text="${group.quizTitle}">Titolo quiz</span>
                     </h2>
                     <button class="btn-unlock-all js-unlock-all-quiz" th:data-quiz-id="${group.quizId}">
-                        <th:block th:text="#{ui.sblocca.tutti}">🔓 Sblocca tutti</th:block>
+                        <th:block th:text="#{ui.quiz.unlockAll}">🔓 Sblocca tutti</th:block>
                     </button>
                 </div>
 
@@ -59,25 +59,25 @@
                     <table class="results-table">
                         <thead>
                         <tr>
-                            <th><th:block th:text="#{ui.data}">Data</th:block></th>
-                            <th><th:block th:text="#{ui.studente}">Studente</th:block></th>
-                            <th><th:block th:text="#{ui.punteggio}">Punteggio</th:block></th>
-                            <th><th:block th:text="#{ui.stato.2}">Stato</th:block></th>
-                            <th><th:block th:text="#{ui.azione}">Azione</th:block></th>
+                            <th><th:block th:text="#{ui.date}">Data</th:block></th>
+                            <th><th:block th:text="#{ui.student}">Studente</th:block></th>
+                            <th><th:block th:text="#{ui.score}">Punteggio</th:block></th>
+                            <th><th:block th:text="#{ui.status}">Stato</th:block></th>
+                            <th><th:block th:text="#{ui.action}">Azione</th:block></th>
                         </tr>
                         </thead>
                         <tbody>
                         <tr th:each="result : ${group.results}">
-                            <td th:text="${(#temporals.format(result.submittedAt, #messages.msg('ui.dd.mm.yyyy.hh.mm')))}">01/01/2024</td>
+                            <td th:text="${(#temporals.format(result.submittedAt, #messages.msg('ui.dateTime.format')))}">01/01/2024</td>
                             <td th:text="${result.studentName}">Mario Rossi</td>
                             <td th:text="${result.score + '/' + result.totalQuestions}">8/10</td>
                             <td>
                                 <span class="status-pill" th:classappend="${result.unlocked ? ' status-pill-unlocked' : ' status-pill-locked'}"
-                                      th:title="${(result.unlocked ? #messages.msg('ui.sbloccato') : #messages.msg('ui.bloccato'))}"
-                                      th:text="${(result.unlocked ? #messages.msg('ui.sbloccato.2') : #messages.msg('ui.bloccato.2'))}">🔒 Bloccato</span>
+                                      th:title="${(result.unlocked ? #messages.msg('ui.unlocked') : #messages.msg('ui.locked'))}"
+                                      th:text="${(result.unlocked ? #messages.msg('ui.status.unlocked') : #messages.msg('ui.status.locked'))}">🔒 Bloccato</span>
                                 <span class="status-pill" th:if="${result.obsolete()}"
-                                      th:text="${(#messages.msg('ui.versione.precedente.v') + result.version + ')')}"
-                                      th:title="${(#messages.msg('ui.versione.attuale') + result.currentVersion)}">Versione precedente</span>
+                                      th:text="${(#messages.msg('ui.quiz.version.prefix') + result.version + ')')}"
+                                      th:title="${(#messages.msg('ui.quiz.version.current') + result.currentVersion)}">Versione precedente</span>
                             </td>
                             <td>
                                 <button th:if="${!result.unlocked}"
@@ -85,8 +85,8 @@
                                         th:data-student-id="${result.studentId}"
                                         th:data-quiz-id="${result.quizId}"
                                         title="Sblocca tentativo"
-                                        aria-label="🔓 Sblocca tentativo" th:title="#{ui.sblocca.tentativo}" th:aria-label="#{ui.sblocca.tentativo.2}">
-                                    <th:block th:text="#{ui.sblocca}">🔓 Sblocca</th:block>
+                                        aria-label="🔓 Sblocca tentativo" th:title="#{ui.quiz.unlock.help}" th:aria-label="#{ui.quiz.unlock.icon}">
+                                    <th:block th:text="#{ui.quiz.unlock}">🔓 Sblocca</th:block>
                                 </button>
                             </td>
                         </tr>
@@ -101,25 +101,25 @@
                             </summary>
                             <div class="result-mobile-content">
                                 <div class="result-mobile-row">
-                                    <span><th:block th:text="#{ui.data}">Data</th:block></span>
-                                    <strong th:text="${(#temporals.format(result.submittedAt, #messages.msg('ui.dd.mm.yyyy.hh.mm')))}">01/01/2024</strong>
+                                    <span><th:block th:text="#{ui.date}">Data</th:block></span>
+                                    <strong th:text="${(#temporals.format(result.submittedAt, #messages.msg('ui.dateTime.format')))}">01/01/2024</strong>
                                 </div>
                                 <div class="result-mobile-row">
-                                    <span><th:block th:text="#{ui.stato.2}">Stato</th:block></span>
+                                    <span><th:block th:text="#{ui.status}">Stato</th:block></span>
                                     <span class="status-pill" th:classappend="${result.unlocked ? ' status-pill-unlocked' : ' status-pill-locked'}"
-                                          th:title="${(result.unlocked ? #messages.msg('ui.sbloccato') : #messages.msg('ui.bloccato'))}"
-                                          th:text="${(result.unlocked ? #messages.msg('ui.sbloccato.2') : #messages.msg('ui.bloccato.2'))}">🔒 Bloccato</span>
+                                          th:title="${(result.unlocked ? #messages.msg('ui.unlocked') : #messages.msg('ui.locked'))}"
+                                          th:text="${(result.unlocked ? #messages.msg('ui.status.unlocked') : #messages.msg('ui.status.locked'))}">🔒 Bloccato</span>
                                 </div>
                                 <div class="result-mobile-action">
                                     <span class="status-pill" th:if="${result.obsolete()}"
-                                          th:text="${(#messages.msg('ui.versione.precedente.v') + result.version + ')')}">Versione precedente</span>
+                                          th:text="${(#messages.msg('ui.quiz.version.prefix') + result.version + ')')}">Versione precedente</span>
                                     <button th:if="${!result.unlocked}"
                                             class="btn-unlock-single js-unlock-submission"
                                             th:data-student-id="${result.studentId}"
                                             th:data-quiz-id="${result.quizId}"
                                             title="Sblocca tentativo"
-                                            aria-label="🔓 Sblocca tentativo" th:title="#{ui.sblocca.tentativo}" th:aria-label="#{ui.sblocca.tentativo.2}">
-                                        <th:block th:text="#{ui.sblocca}">🔓 Sblocca</th:block>
+                                            aria-label="🔓 Sblocca tentativo" th:title="#{ui.quiz.unlock.help}" th:aria-label="#{ui.quiz.unlock.icon}">
+                                        <th:block th:text="#{ui.quiz.unlock}">🔓 Sblocca</th:block>
                                     </button>
                                 </div>
                             </div>
@@ -129,24 +129,24 @@
 
                 <details class="results-analytics" th:if="${group.analytics != null}">
                     <summary>
-                        <span><th:block th:text="#{ui.analytics}">📊 Analytics</th:block></span>
+                        <span><th:block th:text="#{ui.analytics.heading}">📊 Analytics</th:block></span>
                         <span class="analytics-accordion-icon">▾</span>
                     </summary>
 
                     <div class="results-analytics-content">
                         <div class="results-analytics-grid">
                             <div class="analytics-metric">
-                                <span class="analytics-label"><th:block th:text="#{ui.media.punteggi}">Media punteggi</th:block></span>
+                                <span class="analytics-label"><th:block th:text="#{ui.analytics.average}">Media punteggi</th:block></span>
                                 <strong th:text="${group.analytics.averageScore}">0.0 su 0</strong>
                             </div>
                             <div class="analytics-metric">
-                                <span class="analytics-label"><th:block th:text="#{ui.tasso.di.completamento}">Tasso di completamento</th:block></span>
+                                <span class="analytics-label"><th:block th:text="#{ui.analytics.completion}">Tasso di completamento</th:block></span>
                                 <strong th:text="${group.analytics.completionRate}">0 su 0</strong>
                             </div>
                         </div>
 
                         <div class="analytics-difficult">
-                            <h4><th:block th:text="#{ui.domande.piu.difficili}">Domande più difficili</th:block></h4>
+                            <h4><th:block th:text="#{ui.analytics.difficultQuestions}">Domande più difficili</th:block></h4>
                             <ul th:if="${!group.analytics.difficultQuestions.isEmpty()}">
                                 <li th:each="question : ${group.analytics.difficultQuestions}">
                                     <span th:text="${'#' + question.position + ' — ' + question.text}">#1 — Domanda</span>
@@ -165,15 +165,15 @@
 
         <div class="manage-empty" th:if="${groupedResults.isEmpty()}">
             <span>🧾</span>
-            <th:block th:text="#{ui.nessun.risultato.salvato}">Nessun risultato salvato.</th:block>
+            <th:block th:text="#{ui.results.empty}">Nessun risultato salvato.</th:block>
         </div>
     </div>
 </div>
 
-<script th:src="@{/js/main.js(v=i18n-1)}"></script>
+<script th:src="@{/js/main.js(v=i18n-2)}"></script>
 <meta name="quizmaker-csrf-token" th:content="${_csrf.token}">
 <meta name="quizmaker-csrf-header" th:content="${_csrf.headerName}">
-<script th:src="@{/js/admin-results.js(v=i18n-1)}"></script>
+<script th:src="@{/js/admin-results.js(v=i18n-2)}"></script>
 
 </body>
 </html>

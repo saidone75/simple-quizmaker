@@ -65,13 +65,13 @@
         const selectedTeacherIds = Array.from(document.querySelectorAll('.share-teacher-checkbox:checked'))
             .map((checkbox) => checkbox.value);
         if (!selectedTeacherIds.length) {
-            alert(QuizI18n.t('js.seleziona.almeno.un.insegnante'));
+            alert(QuizI18n.t('js.share.selectTeacher'));
             return;
         }
 
         const targetQuizId = quizIdToShare;
         closeShareModal();
-        showLoading(QuizI18n.t('js.invio.quiz.in.corso'));
+        showLoading(QuizI18n.t('js.share.sending'));
         try {
             const res = await apiFetch('/api/quizzes/' + targetQuizId + '/share', {
                 method: 'POST',
@@ -81,11 +81,11 @@
                 body: JSON.stringify({teacherIds: selectedTeacherIds})
             });
             if (!res.ok) {
-                throw new Error(QuizI18n.t('js.errore.server'));
+                throw new Error(QuizI18n.t('js.server.error'));
             }
             const copiedCount = await res.json();
             hideLoading();
-            showToast(QuizI18n.t('js.quiz.inviato.a') + copiedCount + QuizI18n.t('js.insegnanti'));
+            showToast(QuizI18n.t('js.share.sent') + copiedCount + QuizI18n.t('js.share.teachers.suffix'));
         } catch (e) {
             hideLoading();
             alert(QuizI18n.t('js.error.prefix') + e.message);
@@ -94,16 +94,16 @@
 
     const doDelete = async (id) => {
         closeDeleteModal();
-        showLoading(QuizI18n.t('js.eliminazione.in.corso'));
+        showLoading(QuizI18n.t('js.delete.pending'));
         try {
             const res = await apiFetch('/api/quizzes/' + id, {
                 method: 'DELETE'
             });
             if (!res.ok) {
-                throw new Error(QuizI18n.t('js.errore.server'));
+                throw new Error(QuizI18n.t('js.server.error'));
             }
             hideLoading();
-            showToast(QuizI18n.t('js.quiz.eliminato'));
+            showToast(QuizI18n.t('js.quiz.deleted'));
             setTimeout(() => location.reload(), 1000);
         } catch (e) {
             hideLoading();
@@ -125,9 +125,9 @@
                 body: JSON.stringify({published: archived})
             });
             if (!res.ok) {
-                throw new Error(QuizI18n.t('js.errore.server'));
+                throw new Error(QuizI18n.t('js.server.error'));
             }
-            showToast(archived ? QuizI18n.t('js.quiz.archiviato') : QuizI18n.t('js.quiz.riattivato'));
+            showToast(archived ? QuizI18n.t('js.quiz.archived') : QuizI18n.t('js.quiz.restored'));
             setTimeout(() => location.reload(), 700);
         } catch (e) {
             alert(QuizI18n.t('js.error.prefix') + e.message);
@@ -149,7 +149,7 @@
                 body: JSON.stringify({published})
             });
             if (!res.ok) {
-                throw new Error(QuizI18n.t('js.errore.server'));
+                throw new Error(QuizI18n.t('js.server.error'));
             }
             const card = checkbox.closest('.manage-card');
             card?.querySelectorAll(
@@ -157,12 +157,12 @@
             ).forEach(action => action.setAttribute('aria-disabled', String(published)));
             const publicationLabel = checkbox.closest('.btn-publish-toggle');
             if (publicationLabel) {
-                const label = published ? QuizI18n.t('ui.nascondi.agli.studenti.2') : QuizI18n.t('ui.pubblica.per.gli.studenti.2');
+                const label = published ? QuizI18n.t('ui.quiz.hide') : QuizI18n.t('ui.quiz.publish');
                 publicationLabel.title = label;
                 publicationLabel.setAttribute('aria-label', label + ': ' +
                     (checkbox.closest('.manage-card')?.querySelector('.manage-card-title')?.textContent.trim() || 'quiz'));
             }
-            showToast(published ? QuizI18n.t('js.quiz.pubblicato') : QuizI18n.t('js.quiz.nascosto.agli.studenti'));
+            showToast(published ? QuizI18n.t('js.quiz.published') : QuizI18n.t('js.quiz.hidden'));
         } catch (e) {
             checkbox.checked = !published;
             alert(QuizI18n.t('js.error.prefix') + e.message);
@@ -179,7 +179,7 @@
         event.stopImmediatePropagation();
         const verb = action.classList.contains('btn-edit-quiz') ? QuizI18n.t('js.action.edit')
             : action.classList.contains('btn-archive-quiz') ? QuizI18n.t('js.action.archive') : QuizI18n.t('js.action.delete');
-        showToast(QuizI18n.t('js.non.puoi.0.un.quiz.pubblicato' , verb));
+        showToast(QuizI18n.t('js.quiz.actionBlocked' , verb));
     }, true);
 
     document.querySelectorAll('.js-open-delete-modal').forEach((button) => {
@@ -188,8 +188,8 @@
                 return;
             }
             const id = button.dataset.id;
-            const title = button.dataset.title || QuizI18n.t('js.questo.quiz');
-            deleteModalSubText.textContent = QuizI18n.t('js.stai.per.eliminare') + title + QuizI18n.t('js.questa.azione.non.puo.essere.annullata');
+            const title = button.dataset.title || QuizI18n.t('js.quiz.fallback');
+            deleteModalSubText.textContent = QuizI18n.t('js.delete.prefix') + title + QuizI18n.t('js.delete.warning');
             deleteModalConfirmBtn.onclick = () => doDelete(id);
             deleteModal.style.display = 'flex';
         });
@@ -201,8 +201,8 @@
                 return;
             }
             quizIdToShare = button.dataset.id;
-            const title = button.dataset.title || QuizI18n.t('js.questo.quiz');
-            shareModalSubText.textContent = QuizI18n.t('js.seleziona.i.docenti.destinatari.per') + title + '".';
+            const title = button.dataset.title || QuizI18n.t('js.quiz.fallback');
+            shareModalSubText.textContent = QuizI18n.t('js.share.recipients') + title + '".';
             shareModal.style.display = 'flex';
         });
     });

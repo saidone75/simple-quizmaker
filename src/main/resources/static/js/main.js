@@ -43,9 +43,9 @@ function applyTheme(theme) {
     const icon = toggle.querySelector('.theme-toggle-icon');
     const label = toggle.querySelector('.theme-toggle-label');
     const themeToggleContent = {
-        dark: {icon: '☀️', label: QuizI18n.t('ui.chiaro'), ariaLabel: QuizI18n.t('js.attiva.tema.chiaro')},
-        zenburn: {icon: '🌗', label: QuizI18n.t('ui.scuro'), ariaLabel: QuizI18n.t('js.attiva.tema.scuro')},
-        default: {icon: '🌙', label: QuizI18n.t('ui.scuro'), ariaLabel: QuizI18n.t('js.attiva.tema.scuro')}
+        dark: {icon: '☀️', label: QuizI18n.t('ui.theme.light'), ariaLabel: QuizI18n.t('js.theme.light')},
+        zenburn: {icon: '🌗', label: QuizI18n.t('ui.theme.dark'), ariaLabel: QuizI18n.t('js.theme.dark')},
+        default: {icon: '🌙', label: QuizI18n.t('ui.theme.dark'), ariaLabel: QuizI18n.t('js.theme.dark')}
     };
     const content = themeToggleContent[nextTheme] || themeToggleContent.default;
 

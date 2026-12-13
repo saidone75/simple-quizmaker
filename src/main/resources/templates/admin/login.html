@@ -21,7 +21,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="#{ui.login.insegnante.alice.s.simple.quiz}">Login Insegnante — Alice's Simple Quiz&nbsp;Maker</title>
+    <title th:text="#{page.teacherLogin.title}">Login Insegnante — Alice's Simple Quiz&nbsp;Maker</title>
     <link rel="stylesheet" th:href="@{/css/main.css}">
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
@@ -29,28 +29,28 @@
 <nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div class="login-screen">
     <div class="login-card">
-        <h1 class="login-title"><th:block th:text="#{ui.alice.s.simple.quiz}">Alice's Simple Quiz</th:block>&nbsp;Maker</h1>
+        <h1 class="login-title"><th:block th:text="#{ui.brand.short}">Alice's Simple Quiz</th:block>&nbsp;Maker</h1>
         <div class="error-emoji">🐰</div>
-        <h2 class="login-heading"><th:block th:text="#{ui.area.insegnante}">Area Insegnante</th:block></h2>
-        <p class="login-sub"><th:block th:text="#{ui.accedi.per.gestire.i.quiz}">Accedi per gestire i quiz</th:block></p>
+        <h2 class="login-heading"><th:block th:text="#{ui.teacher.area}">Area Insegnante</th:block></h2>
+        <p class="login-sub"><th:block th:text="#{ui.login.help}">Accedi per gestire i quiz</th:block></p>
 
         <div class="alert alert-error" th:if="${param.error}">
-            <th:block th:text="#{ui.username.o.password.errati}">❌ Username o password errati.</th:block>
+            <th:block th:text="#{ui.login.invalid}">❌ Username o password errati.</th:block>
         </div>
         <div class="alert alert-error" th:if="${param.blocked}">
-            <th:block th:text="#{ui.troppi.tentativi.falliti.accesso.bloccato.temporaneamente}">🛡️ Troppi tentativi falliti: accesso bloccato temporaneamente.</th:block>
+            <th:block th:text="#{ui.login.rateLimit}">🛡️ Troppi tentativi falliti: accesso bloccato temporaneamente.</th:block>
         </div>
         <div class="alert alert-error" th:if="${param.pendingAccount}">
-            <th:block th:text="#{ui.il.tuo.account.e.in.attesa.di}">⏳ Il tuo account è in attesa di approvazione da parte di un amministratore.</th:block>
+            <th:block th:text="#{ui.login.pending}">⏳ Il tuo account è in attesa di approvazione da parte di un amministratore.</th:block>
         </div>
         <div class="alert alert-error" th:if="${param.expired}">
-            <th:block th:text="#{ui.la.sessione.e.terminata.perche.sono.cambiate}">La sessione è terminata perché sono cambiate le autorizzazioni del tuo account. Accedi di nuovo.</th:block>
+            <th:block th:text="#{ui.login.permissionsChanged}">La sessione è terminata perché sono cambiate le autorizzazioni del tuo account. Accedi di nuovo.</th:block>
         </div>
         <div class="alert alert-success" th:if="${param.logout}">
-            <th:block th:text="#{ui.logout.effettuato.con.successo}">✅ Logout effettuato con successo.</th:block>
+            <th:block th:text="#{ui.login.signedOut}">✅ Logout effettuato con successo.</th:block>
         </div>
         <div class="alert alert-success" th:if="${param.pendingApproval}">
-            <th:block th:text="#{ui.registrazione.inviata.un.amministratore.deve.approvare.il}">✅ Registrazione inviata. Un amministratore deve approvare il tuo account prima del primo accesso.</th:block>
+            <th:block th:text="#{ui.register.pending}">✅ Registrazione inviata. Un amministratore deve approvare il tuo account prima del primo accesso.</th:block>
         </div>
 
         <form th:action="@{/teacher/login}" method="post">
@@ -69,26 +69,26 @@
             </div>
 
             <button type="submit" class="btn-start-quiz profile-password-submit">
-                <th:block th:text="#{ui.accedi}">🔐 Accedi</th:block>
+                <th:block th:text="#{ui.login.submit}">🔐 Accedi</th:block>
             </button>
         </form>
 
         <p class="login-footer profile-password-submit">
             <a th:href="@{/teacher/register}" class="public-link">
-                <th:block th:text="#{ui.non.hai.un.account.registrati}">✨ Non hai un account? Registrati</th:block>
+                <th:block th:text="#{ui.login.register}">✨ Non hai un account? Registrati</th:block>
             </a>
         </p>
 
         <footer class="login-footer">
             <a th:href="@{/student/login}">
-                <th:block th:text="#{ui.accesso.studenti.2}">→ Accesso studenti</th:block>
+                <th:block th:text="#{ui.nav.studentLogin}">→ Accesso studenti</th:block>
             </a>
             <div class="login-footer-links">
-                <a th:href="@{/discover}"><th:block th:text="#{ui.scopri.le.funzionalita}">Scopri le funzionalità</th:block></a>
+                <a th:href="@{/discover}"><th:block th:text="#{ui.discover.title}">Scopri le funzionalità</th:block></a>
                 ·
                 <a href="https://raw.githubusercontent.com/saidone75/simple-quizmaker/refs/heads/main/LICENSE" target="_blank" rel="noopener noreferrer">Licenza</a>
                 ·
-                <a href="https://github.com/saidone75/simple-quizmaker" target="_blank" rel="noopener noreferrer"><th:block th:text="#{ui.codice.sorgente}">Codice sorgente</th:block></a>
+                <a href="https://github.com/saidone75/simple-quizmaker" target="_blank" rel="noopener noreferrer"><th:block th:text="#{ui.source}">Codice sorgente</th:block></a>
             </div>
         </footer>
     </div>

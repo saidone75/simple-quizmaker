@@ -48,7 +48,7 @@ public class PublicQuizService {
 
     public QuizDto.PublicQuiz findPublicQuiz(UUID id) {
         val quiz = quizRepository.findByIdAndPublicAccessTrueAndArchivedFalseAndTeacherEnabledTrue(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, Messages.text("backend.quiz.anonimo.non.disponibile")));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, Messages.text("backend.anonymous.unavailable")));
         return new QuizDto.PublicQuiz(quiz.getId(), quiz.getTitle(), quiz.getEmoji(),
                 quiz.getQuestions().stream().map(question -> publicQuestion(quiz, question)).toList());
     }

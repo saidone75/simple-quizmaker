@@ -40,17 +40,17 @@ public class QuizDto {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class Request {
-        @NotBlank(message = "{backend.il.titolo.e.obbligatorio}")
+        @NotBlank(message = "{backend.quiz.title.required}")
         private String title;
 
-        @NotBlank(message = "{backend.l.emoji.e.obbligatoria}")
+        @NotBlank(message = "{backend.quiz.emoji.required}")
         private String emoji;
 
-        @NotNull(message = "{backend.le.domande.sono.obbligatorie}")
+        @NotNull(message = "{backend.questions.required}")
         private List<QuestionDto> questions;
 
         @Valid
-        @Size(max = 8, message = "{backend.puoi.impostare.al.massimo.8.badge.per.quiz}")
+        @Size(max = 8, message = "{backend.badges.max}")
         private List<@NotNull QuizBadgeDefinition> badges;
     }
 
@@ -79,7 +79,7 @@ public class QuizDto {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class PublicationUpdateRequest {
-        @NotNull(message = "{backend.il.campo.published.e.obbligatorio}")
+        @NotNull(message = "{backend.published.required}")
         private Boolean published;
     }
 
@@ -89,7 +89,7 @@ public class QuizDto {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class PublicAccessUpdateRequest {
-        @NotNull(message = "{backend.il.campo.enabled.e.obbligatorio}")
+        @NotNull(message = "{backend.enabled.required}")
         private Boolean enabled;
     }
 
@@ -97,8 +97,8 @@ public class QuizDto {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class ShareRequest {
-        @NotNull(message = "{backend.la.lista.insegnanti.e.obbligatoria}")
-        @Size(min = 1, message = "{backend.seleziona.almeno.un.insegnante}")
+        @NotNull(message = "{backend.teachers.required}")
+        @Size(min = 1, message = "{backend.teacher.selection.required}")
         private List<UUID> teacherIds;
     }
 

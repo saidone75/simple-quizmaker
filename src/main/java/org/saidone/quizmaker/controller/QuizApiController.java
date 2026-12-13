@@ -123,7 +123,7 @@ public class QuizApiController {
     public ResponseEntity<QuestionImageUploadDto> uploadQuestionImage(@RequestParam("file") MultipartFile file) {
         val teacher = teacherAuthenticationService.getCurrentTeacher();
         if (!teacher.isImageUploadEnabled()) {
-            throw new IllegalStateException(Messages.text("backend.caricamento.immagini.disabilitato.nel.profilo.insegnante"));
+            throw new IllegalStateException(Messages.text("backend.image.uploadDisabled"));
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(questionImageStorageService.store(file, teacher));
     }
@@ -182,7 +182,7 @@ public class QuizApiController {
             @RequestParam(value = "file", required = false) MultipartFile file) {
         val currentTeacher = teacherAuthenticationService.getCurrentTeacher();
         if (!currentTeacher.isAiEnabled()) {
-            throw new IllegalStateException(Messages.text("backend.generazione.ai.disabilitata.per.questo.insegnante"));
+            throw new IllegalStateException(Messages.text("backend.ai.disabled"));
         }
         request.setIncludeAiImages(currentTeacher.isImageUploadEnabled() && Boolean.TRUE.equals(request.getIncludeAiImages()));
         request.setImageSearchMode(currentTeacher.getImageSearchMode());

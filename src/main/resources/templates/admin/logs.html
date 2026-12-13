@@ -22,7 +22,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="quizmaker-theme-preference" th:content="${teacherThemePreference}">
-    <title th:text="#{ui.log.in.tempo.reale.alice.s.simple}">Log in tempo reale — Alice's Simple Quiz Maker</title>
+    <title th:text="#{page.logs.title}">Log in tempo reale — Alice's Simple Quiz Maker</title>
     <script th:src="@{/js/theme-init.js}"></script>
     <link rel="stylesheet" th:href="@{/css/main.css}">
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
@@ -31,8 +31,8 @@
 <nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div class="screen active">
     <div class="topbar">
-        <span class="topbar-title"><th:block th:text="#{ui.log.applicazione}">🧾 Log applicazione</th:block></span>
-        <a th:href="@{/about}" class="topbar-back"  sec:authorize="hasRole('ADMIN')"><th:block th:text="#{ui.about}">← About</th:block></a>
+        <span class="topbar-title"><th:block th:text="#{ui.logs.heading}">🧾 Log applicazione</th:block></span>
+        <a th:href="@{/about}" class="topbar-back"  sec:authorize="hasRole('ADMIN')"><th:block th:text="#{ui.nav.about}">← About</th:block></a>
         <span class="topbar-badge" sec:authentication="name">admin</span>
         <form th:action="@{/teacher/logout}" method="post" class="topbar-inline-form">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
@@ -43,21 +43,21 @@
     <div class="teacher-body">
         <div class="about-card">
             <div class="log-toolbar">
-                <span id="log-status" class="log-status"><th:block th:text="#{ui.aggiornamento.automatico.ogni.2.secondi}">Aggiornamento automatico ogni 2 secondi</th:block></span>
+                <span id="log-status" class="log-status"><th:block th:text="#{ui.logs.refresh.help}">Aggiornamento automatico ogni 2 secondi</th:block></span>
                 <div class="log-actions">
-                    <button id="toggle-refresh-btn" type="button" class="topbar-back"><th:block th:text="#{ui.stop.refresh}">⏸️ Stop refresh</th:block></button>
-                    <button id="refresh-logs-btn" type="button" class="topbar-back"><th:block th:text="#{ui.aggiorna.ora}">Aggiorna ora</th:block></button>
-                    <button id="copy-logs-btn" type="button" class="topbar-back"><th:block th:text="#{ui.copia.log}">📋 Copia log</th:block></button>
+                    <button id="toggle-refresh-btn" type="button" class="topbar-back"><th:block th:text="#{ui.logs.pause}">⏸️ Stop refresh</th:block></button>
+                    <button id="refresh-logs-btn" type="button" class="topbar-back"><th:block th:text="#{ui.logs.refresh}">Aggiorna ora</th:block></button>
+                    <button id="copy-logs-btn" type="button" class="topbar-back"><th:block th:text="#{ui.logs.copy}">📋 Copia log</th:block></button>
                 </div>
             </div>
-            <p id="log-path" class="section-label" style="margin-top: 12px;"><th:block th:text="#{ui.percorso.log}">Percorso log: -</th:block></p>
-            <pre id="live-logs" class="log-console"><th:block th:text="#{ui.caricamento.log}">Caricamento log...</th:block></pre>
+            <p id="log-path" class="section-label" style="margin-top: 12px;"><th:block th:text="#{ui.logs.path.empty}">Percorso log: -</th:block></p>
+            <pre id="live-logs" class="log-console"><th:block th:text="#{ui.logs.loading}">Caricamento log...</th:block></pre>
         </div>
     </div>
 </div>
 
-<script th:src="@{/js/main.js(v=i18n-1)}"></script>
-<script th:src="@{/js/admin-logs.js(v=i18n-1)}"></script>
+<script th:src="@{/js/main.js(v=i18n-2)}"></script>
+<script th:src="@{/js/admin-logs.js(v=i18n-2)}"></script>
 
 </body>
 </html>

@@ -114,7 +114,7 @@ public class QuizService {
         val quiz = quizRepository.findByIdAndTeacher(id, teacher)
                 .orElseThrow(() -> new EntityNotFoundException(String.format(QUIZ_NOT_FOUND_MESSAGE, id)));
         if (Boolean.TRUE.equals(quiz.getPublished())) {
-            throw new IllegalStateException(Messages.text("js.spubblica.il.quiz.dalla.dashboard.prima.di"));
+            throw new IllegalStateException(Messages.text("js.quiz.unpublishRequired"));
         }
         quiz.setTitle(request.getTitle());
         quiz.setEmoji(request.getEmoji());
@@ -180,10 +180,10 @@ public class QuizService {
         val quiz = quizRepository.findByIdAndTeacher(id, teacher)
                 .orElseThrow(() -> new EntityNotFoundException(String.format(QUIZ_NOT_FOUND_MESSAGE, id)));
         if (enabled && !teacher.isPublicQuizzesEnabled()) {
-            throw new AccessDeniedException(Messages.text("backend.abilita.la.creazione.di.quiz.anonimi.dal.profilo"));
+            throw new AccessDeniedException(Messages.text("backend.anonymous.preferenceRequired"));
         }
         if (enabled && Boolean.TRUE.equals(quiz.getArchived())) {
-            throw new IllegalArgumentException(Messages.text("backend.riattiva.il.quiz.prima.di.abilitare.laccesso.anonimo"));
+            throw new IllegalArgumentException(Messages.text("backend.anonymous.archived"));
         }
         quiz.setPublicAccess(enabled);
         quiz.setModifiedByUsername(teacher.getUsername());
@@ -193,16 +193,16 @@ public class QuizService {
 
     private void validateQuestions(QuizDto.Request request) {
         if (request.getQuestions() == null || request.getQuestions().isEmpty()) {
-            throw new IllegalArgumentException(Messages.text("backend.aggiungi.almeno.una.domanda.al.quiz"));
+            throw new IllegalArgumentException(Messages.text("backend.quiz.questionRequired"));
         }
         val first = request.getQuestions().getFirst();
         for (val question : request.getQuestions()) {
             if (question == null || question.getText() == null || question.getText().isBlank()
                     || !question.hasValidAnswers()) {
-                throw new IllegalArgumentException(Messages.text("backend.ogni.domanda.deve.avere.un.testo.da.2"));
+                throw new IllegalArgumentException(Messages.text("backend.question.invalid"));
             }
             if (question.getType() != first.getType() || question.getOptions().size() != first.getOptions().size()) {
-                throw new IllegalArgumentException(Messages.text("backend.tutte.le.domande.devono.usare.lo.stesso.tipo"));
+                throw new IllegalArgumentException(Messages.text("backend.questions.format.mismatch"));
             }
         }
     }

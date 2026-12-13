@@ -48,7 +48,7 @@ public class StudentAuthenticationService {
 
     public Student getCurrentStudent() {
         return getCurrentStudentOptional()
-                .orElseThrow(() -> new IllegalStateException(Messages.text("backend.studente.non.autenticato")));
+                .orElseThrow(() -> new IllegalStateException(Messages.text("backend.student.unauthenticated")));
     }
 
     private final StudentRepository studentRepository;

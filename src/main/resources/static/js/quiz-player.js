@@ -75,8 +75,8 @@ function showStudentAlert(title, message) {
 
     const titleEl = alertBox.querySelector('.student-alert-title');
     const messageEl = alertBox.querySelector('.student-alert-text');
-    titleEl.textContent = title || QuizI18n.t('ui.quiz.gia.completato');
-    messageEl.textContent = message || QuizI18n.t('ui.hai.gia.finito.questo.quiz.chiedi.alla');
+    titleEl.textContent = title || QuizI18n.t('ui.quiz.completed');
+    messageEl.textContent = message || QuizI18n.t('ui.quiz.completed.help');
 
     alertBox.hidden = false;
     alertBox.classList.add('show');
@@ -102,8 +102,8 @@ function enableQuizNavigationLock() {
         if (!isQuizNavigationLocked) return;
         history.pushState({ quizInProgress: true }, '', globalThis.location.href);
         showStudentAlert(
-            QuizI18n.t('js.quiz.in.corso'),
-            QuizI18n.t('js.non.puoi.tornare.indietro.mentre.stai.facendo')
+            QuizI18n.t('js.quiz.inProgress'),
+            QuizI18n.t('js.navigation.backBlocked')
         );
     };
 
@@ -119,8 +119,8 @@ function enableQuizNavigationLock() {
         if (!isReloadKey) return;
         event.preventDefault();
         showStudentAlert(
-            QuizI18n.t('js.quiz.in.corso'),
-            QuizI18n.t('js.non.puoi.ricaricare.la.pagina.mentre.stai')
+            QuizI18n.t('js.quiz.inProgress'),
+            QuizI18n.t('js.navigation.reloadBlocked')
         );
     };
 
@@ -244,7 +244,7 @@ function resumeQuizIfNeeded() {
         recomputeScoreFromAnswers();
         enableQuizNavigationLock();
         goTo('quiz');
-        if (pendingSubmission) renderQuizSubmission(QuizI18n.t('js.le.tue.risposte.sono.conservate.puoi.riprovare'), true);
+        if (pendingSubmission) renderQuizSubmission(QuizI18n.t('js.submit.recoverable'), true);
         else renderPlay();
         return true;
     } catch (error) {
@@ -276,13 +276,13 @@ function startQuizFromCard(el) {
     fetch('/api/quizzes/' + id)
         .then(function(response) {
             if (!response.ok) {
-                throw new Error(QuizI18n.t('js.errore.http') + response.status);
+                throw new Error(QuizI18n.t('js.http.error') + response.status);
             }
             return response.json();
         })
         .then(function(quiz) {
             if (!quiz || !Array.isArray(quiz.questions)) {
-                throw new Error(QuizI18n.t('js.quiz.non.valido'));
+                throw new Error(QuizI18n.t('js.quiz.invalid'));
             }
             startQuiz({
                 id: String(quiz.id || id),
@@ -292,7 +292,7 @@ function startQuizFromCard(el) {
             });
         })
         .catch(function() {
-            showStudentAlert(QuizI18n.t('js.errore.nel.caricamento.del.quiz'), QuizI18n.t('js.riprova.tra.poco.o.avvisa.la.maestra'));
+            showStudentAlert(QuizI18n.t('js.quiz.loadFailed'), QuizI18n.t('js.quiz.retryHint'));
         });
 }
 
@@ -305,31 +305,31 @@ async function reviewQuiz(id) {
             apiFetch('/api/quizzes/' + id + '/review')
         ]);
         if (responses.some(response => !response.ok || response.redirected)) {
-            throw new Error(QuizI18n.t('js.impossibile.caricare.le.risposte.consegnate'));
+            throw new Error(QuizI18n.t('js.review.loadFailed'));
         }
         const [quiz, review] = await Promise.all(responses.map(response => response.json()));
         if (review.obsolete || review.version < quiz.version) {
             const submittedAt = review.submittedAt ? new Date(review.submittedAt).toLocaleString(document.documentElement.lang) : '';
             disableQuizNavigationLock();
             goTo('quiz');
-            document.getElementById('play-title').textContent = QuizI18n.t('js.0.versione.precedente' , quiz.title);
+            document.getElementById('play-title').textContent = QuizI18n.t('js.review.obsolete' , quiz.title);
             document.getElementById('play-score').textContent = `⭐ ${review.score} / ${review.total}`;
             document.getElementById('play-progress-text').textContent = QuizI18n.t('js.review.version', review.version);
             document.getElementById('play-pct').textContent = '';
             document.getElementById('play-progress-fill').style.width = '0%';
             document.getElementById('play-area').innerHTML = `
                 <div class="quiz-card quiz-previous-version">
-                    <h2 class="quiz-question">${QuizI18n.t('ui.versione.precedente')}</h2>
+                    <h2 class="quiz-question">${QuizI18n.t('ui.quiz.version.previous')}</h2>
                     <div class="quiz-previous-meta">
                         <span class="quiz-previous-score">${QuizI18n.t('js.result.label')} ${escHtml(String(review.score))} / ${escHtml(String(review.total))}</span>
                         ${submittedAt ? `<span class="quiz-previous-date">${escHtml(submittedAt)}</span>` : ''}
                     </div>
                     <div class="quiz-feedback learning">
-                        <p>${QuizI18n.t('js.il.quiz.e.stato.modificato.le.vecchie')}</p>
-                        <p>${QuizI18n.t('js.per.rifarlo.chiedi.alla.maestra.di.sbloccarlo')}</p>
+                        <p>${QuizI18n.t('js.review.changed')}</p>
+                        <p>${QuizI18n.t('js.review.retryHint')}</p>
                     </div>
                 </div>
-                <button type="button" class="quiz-next" id="review-home">${QuizI18n.t('ui.torna.ai.quiz.2')}</button>`;
+                <button type="button" class="quiz-next" id="review-home">${QuizI18n.t('ui.quiz.back')}</button>`;
             document.getElementById('review-home').onclick = () => goTo('student');
             return;
         }
@@ -339,31 +339,31 @@ async function reviewQuiz(id) {
         function renderReview() {
             const q = quiz.questions[current];
             const selected = review.answers?.[current];
-            document.getElementById('play-title').textContent = QuizI18n.t('js.0.1.sola.lettura' , quiz.emoji || '', quiz.title);
+            document.getElementById('play-title').textContent = QuizI18n.t('js.review.readOnly' , quiz.emoji || '', quiz.title);
             document.getElementById('play-score').textContent = `⭐ ${review.score} / ${review.total}`;
-            document.getElementById('play-progress-text').textContent = QuizI18n.t('js.domanda.0.di.1' , current + 1, quiz.questions.length);
+            document.getElementById('play-progress-text').textContent = QuizI18n.t('js.question.progress' , current + 1, quiz.questions.length);
             const pct = Math.round(((current + 1) / quiz.questions.length) * 100);
             document.getElementById('play-pct').textContent = pct + '%';
             document.getElementById('play-progress-fill').style.width = pct + '%';
             const imageUrl = resolveQuestionImageUrl(q);
             document.getElementById('play-area').innerHTML = `
                 <div class="quiz-card">
-                    <p>${QuizI18n.t('js.quiz.completato.puoi.rivedere.le.tue.risposte')}</p>
+                    <p>${QuizI18n.t('js.review.help')}</p>
                     <p class="quiz-question">${escHtml(q.text)}</p>
-                    ${imageUrl ? `<div class="quiz-media-box"><img src="${escHtml(imageUrl)}" alt="${escHtml(QuizI18n.t('js.immagine.domanda'))}" class="quiz-media-img" loading="lazy" referrerpolicy="no-referrer"></div>` : ''}
+                    ${imageUrl ? `<div class="quiz-media-box"><img src="${escHtml(imageUrl)}" alt="${escHtml(QuizI18n.t('js.image.alt'))}" class="quiz-media-img" loading="lazy" referrerpolicy="no-referrer"></div>` : ''}
                     <div class="quiz-options">${q.options.map((option, index) => `
                         <button type="button" disabled class="quiz-opt${index === q.answer ? ' correct' : index === selected ? ' wrong' : ''}">
                             <span class="ql">${LETTERS[index]}</span> ${escHtml(quizOptionLabel(q, index))}
-                            ${index === selected ? QuizI18n.t('js.la.tua.risposta') : ''}
-                            ${index === q.answer ? QuizI18n.t('js.risposta.corretta') : ''}
+                            ${index === selected ? QuizI18n.t('js.review.yourAnswer') : ''}
+                            ${index === q.answer ? QuizI18n.t('js.review.correctAnswer') : ''}
                         </button>`).join('')}
                     </div>
                     ${!Number.isInteger(selected) ? '<p>Non hai risposto a questa domanda.</p>' : ''}
                     ${q.feedback ? `<p>${escHtml(q.feedback)}</p>` : ''}
                 </div>
-                <button type="button" class="quiz-next" id="review-prev" ${current === 0 ? 'disabled' : ''}>${QuizI18n.t('js.precedente')}</button>
-                <button type="button" class="quiz-next" id="review-next" ${current === quiz.questions.length - 1 ? 'disabled' : ''}>${QuizI18n.t('js.successiva')}</button>
-                <button type="button" class="quiz-next" id="review-home">${QuizI18n.t('ui.torna.ai.quiz.2')}</button>`;
+                <button type="button" class="quiz-next" id="review-prev" ${current === 0 ? 'disabled' : ''}>${QuizI18n.t('js.review.previous')}</button>
+                <button type="button" class="quiz-next" id="review-next" ${current === quiz.questions.length - 1 ? 'disabled' : ''}>${QuizI18n.t('js.review.next')}</button>
+                <button type="button" class="quiz-next" id="review-home">${QuizI18n.t('ui.quiz.back')}</button>`;
             document.getElementById('review-prev').onclick = () => { current--; renderReview(); };
             document.getElementById('review-next').onclick = () => { current++; renderReview(); };
             document.getElementById('review-home').onclick = () => goTo('student');
@@ -371,7 +371,7 @@ async function reviewQuiz(id) {
         renderReview();
     } catch (error) {
         console.error('Impossibile caricare la revisione del quiz', error);
-        showStudentAlert(QuizI18n.t('js.errore.nel.caricamento.del.quiz'), QuizI18n.t('js.riprova.tra.poco.o.avvisa.la.maestra'));
+        showStudentAlert(QuizI18n.t('js.quiz.loadFailed'), QuizI18n.t('js.quiz.retryHint'));
     }
 }
 
@@ -387,10 +387,10 @@ function markQuizCardAsLocked(quizId, obsolete) {
         if (!obsolete) quizCard.querySelector('[data-obsolete-label]')?.remove();
     }
     const isObsolete = quizCard.dataset.obsolete === 'true';
-    quizCard.title = isObsolete ? QuizI18n.t('js.versione.precedente.clicca.per.vedere.il.risultato') : QuizI18n.t('js.quiz.completato.clicca.per.rivedere.le.tue');
+    quizCard.title = isObsolete ? QuizI18n.t('js.review.resultHint') : QuizI18n.t('js.review.answersHint');
     const count = quizCard.querySelector('.quiz-pick-count');
     if (count && !count.dataset.reviewLabel) {
-        count.textContent += isObsolete ? QuizI18n.t('js.vedi.risultato') : QuizI18n.t('js.rivedi.le.risposte');
+        count.textContent += isObsolete ? QuizI18n.t('js.review.result') : QuizI18n.t('js.review.answers');
         count.dataset.reviewLabel = 'true';
     }
 
@@ -440,7 +440,7 @@ function renderPlay() {
 
     document.getElementById('play-title').textContent = quiz.emoji + ' ' + quiz.title;
     document.getElementById('play-score').textContent = '⭐ ' + score;
-    document.getElementById('play-progress-text').textContent = QuizI18n.t('js.domanda.0.di.1' , current + 1, total);
+    document.getElementById('play-progress-text').textContent = QuizI18n.t('js.question.progress' , current + 1, total);
     document.getElementById('play-pct').textContent = pct + '%';
     document.getElementById('play-progress-fill').style.width = pct + '%';
 
@@ -454,7 +454,7 @@ function renderPlay() {
     const imageUrl = resolveQuestionImageUrl(q);
     const mediaBlock = imageUrl ? `
             <div class="quiz-media-box">
-                <img src="${escHtml(imageUrl)}" alt="${escHtml(QuizI18n.t('js.immagine.domanda'))}" class="quiz-media-img" loading="lazy" referrerpolicy="no-referrer">
+                <img src="${escHtml(imageUrl)}" alt="${escHtml(QuizI18n.t('js.image.alt'))}" class="quiz-media-img" loading="lazy" referrerpolicy="no-referrer">
             </div>
     ` : '';
 
@@ -474,7 +474,7 @@ function renderPlay() {
             <div id="play-feedback"></div>
         </div>
         <button class="quiz-next" id="play-next" style="display:none">
-            ${current < total - 1 ? QuizI18n.t('js.prossima.domanda') : QuizI18n.t('js.conferma.risultato')}
+            ${current < total - 1 ? QuizI18n.t('js.question.next') : QuizI18n.t('js.result.confirm')}
         </button>
     `;
 
@@ -517,12 +517,12 @@ function pickAnswer(idx, restoring) {
     if (idx === q.answer) {
         recomputeScoreFromAnswers();
         document.getElementById('play-score').textContent = '⭐ ' + playState.score;
-        fb.innerHTML = `<div class="quiz-feedback correct">${QuizI18n.t('js.ottimo.lavoro.0' , escHtml(q.feedback) || QuizI18n.t('js.hai.trovato.la.risposta'))}</div>`;
+        fb.innerHTML = `<div class="quiz-feedback correct">${QuizI18n.t('js.feedback.success' , escHtml(q.feedback) || QuizI18n.t('js.feedback.correct'))}</div>`;
     } else {
         recomputeScoreFromAnswers();
         btns[idx].classList.add('wrong');
         const correctText = quizOptionLabel(q, q.answer);
-        fb.innerHTML = `<div class="quiz-feedback learning">${QuizI18n.t('js.bravo.per.averci.provato.scopriamo.insieme.la')} <strong>${escHtml(correctText)}</strong>${QuizI18n.t('js.0.ogni.tentativo.ti.aiuta.a.imparare' , q.feedback ? '. ' + escHtml(q.feedback) : '.')}</div>`;
+        fb.innerHTML = `<div class="quiz-feedback learning">${QuizI18n.t('js.feedback.wrong')} <strong>${escHtml(correctText)}</strong>${QuizI18n.t('js.feedback.encouragement' , q.feedback ? '. ' + escHtml(q.feedback) : '.')}</div>`;
     }
     persistQuizProgress();
     document.getElementById('play-next').style.display = 'block';
@@ -543,14 +543,14 @@ function renderQuizSubmission(message, canRetry = false, needsLogin = false) {
     document.getElementById('play-progress-fill').style.width = '100%';
     document.getElementById('play-area').innerHTML = `
         <div class="quiz-card">
-            <h2 class="quiz-question">${QuizI18n.t('js.hai.risposto.a.tutte.le.domande')}</h2>
+            <h2 class="quiz-question">${QuizI18n.t('js.quiz.allAnswered')}</h2>
             <output id="quiz-submission-message" class="quiz-feedback learning badge-editor-note" aria-live="polite" aria-atomic="true"></output>
-            <a id="quiz-submission-login" class="public-link badge-editor-note" href="/student/login" hidden>${QuizI18n.t('js.accedi.di.nuovo')}</a>
+            <a id="quiz-submission-login" class="public-link badge-editor-note" href="/student/login" hidden>${QuizI18n.t('js.login.again')}</a>
         </div>
         <button type="button" class="quiz-next" id="quiz-submit-retry" aria-describedby="quiz-submission-message"></button>`;
     document.getElementById('quiz-submission-message').textContent = message;
     const retry = document.getElementById('quiz-submit-retry');
-    retry.textContent = canRetry ? QuizI18n.t('js.submit.retry') : QuizI18n.t('js.consegna.in.corso');
+    retry.textContent = canRetry ? QuizI18n.t('js.submit.retry') : QuizI18n.t('js.submit.pending');
     retry.disabled = !canRetry;
     retry.addEventListener('click', () => {
         globalThis.quizCelebration?.unlock();
@@ -564,18 +564,18 @@ function renderQuizSubmission(message, canRetry = false, needsLogin = false) {
 
 function validateSubmissionResponse(response) {
     if (response.redirected || response.status === 401 || response.status === 403) {
-        const error = new Error(QuizI18n.t('js.la.sessione.non.e.piu.valida.accedi'));
+        const error = new Error(QuizI18n.t('js.submit.expired'));
         error.needsLogin = true;
         throw error;
     }
-    if (response.status === 413) throw new Error(QuizI18n.t('js.la.consegna.e.troppo.grande.avvisa.la'));
-    if (response.status === 408 || response.status === 504) throw new Error(QuizI18n.t('js.il.server.impiega.troppo.tempo.a.rispondere'));
-    if (response.status === 429) throw new Error(QuizI18n.t('js.troppe.richieste.ravvicinate.aspetta.un.momento.e'));
-    if (response.status >= 500) throw new Error(QuizI18n.t('js.il.server.non.e.disponibile.al.momento'));
+    if (response.status === 413) throw new Error(QuizI18n.t('js.submit.tooLarge'));
+    if (response.status === 408 || response.status === 504) throw new Error(QuizI18n.t('js.server.timeout'));
+    if (response.status === 429) throw new Error(QuizI18n.t('js.request.rateLimit'));
+    if (response.status >= 500) throw new Error(QuizI18n.t('js.server.unavailable'));
 
     const contentType = (response.headers.get('Content-Type') || '').toLowerCase();
     if (!contentType.includes('application/json') && !contentType.includes('+json')) {
-        throw new Error(QuizI18n.t('js.il.server.ha.restituito.una.risposta.non'));
+        throw new Error(QuizI18n.t('js.submit.responseInvalid'));
     }
 }
 
@@ -599,21 +599,21 @@ async function readSubmissionResponse(response, quiz, answers, signal) {
         const saved = await recoverSavedSubmission(quiz, answers, signal);
         if (saved) return saved;
     }
-    throw new Error(typeof payload?.message === 'string' ? payload.message : QuizI18n.t('js.non.e.stato.possibile.salvare.la.consegna'));
+    throw new Error(typeof payload?.message === 'string' ? payload.message : QuizI18n.t('js.submit.saveFailed'));
 }
 
 function validateSubmissionResult(payload) {
     if (!Number.isInteger(payload?.score) || !Number.isInteger(payload?.total)
             || payload.total <= 0 || payload.score < 0 || payload.score > payload.total) {
-        throw new Error(QuizI18n.t('js.il.server.ha.restituito.un.risultato.non'));
+        throw new Error(QuizI18n.t('js.submit.resultInvalid'));
     }
 }
 
 function getSubmissionErrorMessage(error) {
-    if (error.name === 'AbortError') return QuizI18n.t('js.la.consegna.impiega.troppo.tempo.riprova.tra');
-    if (error instanceof TypeError) return QuizI18n.t('js.connessione.non.disponibile.controlla.la.rete.e');
-    if (error instanceof SyntaxError) return QuizI18n.t('js.il.server.ha.restituito.una.risposta.non');
-    return error.message || QuizI18n.t('js.non.e.stato.possibile.confermare.la.consegna');
+    if (error.name === 'AbortError') return QuizI18n.t('js.submit.timeout');
+    if (error instanceof TypeError) return QuizI18n.t('js.network.unavailable');
+    if (error instanceof SyntaxError) return QuizI18n.t('js.submit.responseInvalid');
+    return error.message || QuizI18n.t('js.submit.confirmFailed');
 }
 
 function renderEarnedBadges(newBadges) {
@@ -624,7 +624,7 @@ function renderEarnedBadges(newBadges) {
     if (newBadges.length === 0) return;
 
     const title = document.createElement('h2');
-    title.textContent = newBadges.length === 1 ? QuizI18n.t('js.hai.guadagnato.un.badge') : QuizI18n.t('js.hai.guadagnato.nuovi.badge');
+    title.textContent = newBadges.length === 1 ? QuizI18n.t('js.badge.earned') : QuizI18n.t('js.badges.earned');
     badgeArea.appendChild(title);
     const list = document.createElement('ul');
     list.className = 'new-badges-list';
@@ -641,11 +641,11 @@ function renderQuizResult(quiz, payload) {
     const { score, total } = payload;
     const pct = score / total;
     let emoji, title, stars;
-    if (pct === 1)       { emoji = '🏆'; title = QuizI18n.t('js.ottimo.lavoro.tutte.corrette'); stars = '⭐⭐⭐⭐⭐'; }
-    else if (pct >= 0.8) { emoji = '🎉'; title = QuizI18n.t('js.fantastico.ottimo.lavoro'); stars = '⭐⭐⭐⭐'; }
-    else if (pct >= 0.6) { emoji = '😊'; title = QuizI18n.t('js.bravo.hai.fatto.bene'); stars = '⭐⭐⭐'; }
-    else if (pct >= 0.4) { emoji = '🌱'; title = QuizI18n.t('js.bravo.per.il.tuo.impegno'); stars = '⭐⭐'; }
-    else                 { emoji = '💪'; title = QuizI18n.t('js.hai.affrontato.una.nuova.sfida.bravo'); stars = '⭐'; }
+    if (pct === 1)       { emoji = '🏆'; title = QuizI18n.t('js.result.perfect'); stars = '⭐⭐⭐⭐⭐'; }
+    else if (pct >= 0.8) { emoji = '🎉'; title = QuizI18n.t('js.result.great'); stars = '⭐⭐⭐⭐'; }
+    else if (pct >= 0.6) { emoji = '😊'; title = QuizI18n.t('js.result.good'); stars = '⭐⭐⭐'; }
+    else if (pct >= 0.4) { emoji = '🌱'; title = QuizI18n.t('js.result.effort'); stars = '⭐⭐'; }
+    else                 { emoji = '💪'; title = QuizI18n.t('js.result.challenge'); stars = '⭐'; }
 
     document.getElementById('res-emoji').textContent = emoji;
     document.getElementById('res-title').textContent = title;
@@ -653,8 +653,8 @@ function renderQuizResult(quiz, payload) {
     document.getElementById('res-score').innerHTML = score + '<span> / ' + total + '</span>';
     document.getElementById('res-stars').textContent = stars;
     document.getElementById('res-pills').innerHTML = `
-        <span class="rpill rpill-ok">${QuizI18n.t('js.0.corrette' , score)}</span>
-        <span class="rpill rpill-learn">${QuizI18n.t('js.0.da.scoprire.insieme' , total - score)}</span>
+        <span class="rpill rpill-ok">${QuizI18n.t('js.result.correct' , score)}</span>
+        <span class="rpill rpill-learn">${QuizI18n.t('js.result.toDiscover' , total - score)}</span>
     `;
     renderEarnedBadges(Array.isArray(payload.newBadges) ? payload.newBadges : []);
     goTo('result');
@@ -673,7 +673,7 @@ async function showResult() {
     const { quiz, answers } = playState;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
-    renderQuizSubmission(QuizI18n.t('js.sto.consegnando.le.tue.risposte'));
+    renderQuizSubmission(QuizI18n.t('js.submit.sending'));
     let payload;
 
     try {
@@ -692,7 +692,7 @@ async function showResult() {
     } catch (error) {
         console.warn('Impossibile confermare la consegna del quiz', error);
         const message = getSubmissionErrorMessage(error);
-        renderQuizSubmission(message + QuizI18n.t('js.le.tue.risposte.sono.conservate'), true, error.needsLogin);
+        renderQuizSubmission(message + QuizI18n.t('js.submit.answersKept'), true, error.needsLogin);
         return;
     } finally {
         clearTimeout(timeout);

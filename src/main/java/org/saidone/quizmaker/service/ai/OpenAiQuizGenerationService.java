@@ -110,14 +110,14 @@ public class OpenAiQuizGenerationService implements QuizGenerationService {
         try {
             objectMapper.readTree(QUIZ_JSON_SCHEMA_TEMPLATE.formatted("MULTIPLE_CHOICE", 4, 4, 3));
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException(Messages.text("backend.schema.json.di.openai.non.valido"), e);
+            throw new IllegalStateException(Messages.text("backend.ai.schema.invalid"), e);
         }
     }
 
     @Override
     public QuizDto.Request generateQuiz(QuizGenerationRequestDto request, String attachmentText) {
         if (!StringUtils.hasText(apiKey)) {
-            throw new IllegalStateException(Messages.text("backend.chiave.api.di.openai.non.configurata.imposta.app"));
+            throw new IllegalStateException(Messages.text("backend.ai.key.configure"));
         }
 
         val payload = buildPayload(request, attachmentText);
@@ -142,7 +142,7 @@ public class OpenAiQuizGenerationService implements QuizGenerationService {
             return generatedQuiz;
         } catch (Exception e) {
             log.error("Risposta OpenAI non valida: {}", responseBody, e);
-            throw new IllegalStateException(Messages.text("backend.la.risposta.di.openai.non.e.valida.o"));
+            throw new IllegalStateException(Messages.text("backend.ai.response.invalid"));
         }
     }
 
@@ -313,11 +313,11 @@ public class OpenAiQuizGenerationService implements QuizGenerationService {
                     request.getQuestionType().name(), numberOfOptions, numberOfOptions, numberOfOptions - 1), new TypeReference<Map<String, Object>>() {
             });
             if (!"object".equals(schema.get("type"))) {
-                throw new IllegalStateException(Messages.text("backend.schema.openai.non.valido.type.deve.essere.object"));
+                throw new IllegalStateException(Messages.text("backend.ai.schema.type.invalid"));
             }
             return schema;
         } catch (Exception e) {
-            throw new IllegalStateException(Messages.text("backend.schema.json.di.openai.non.valido"), e);
+            throw new IllegalStateException(Messages.text("backend.ai.schema.invalid"), e);
         }
     }
 }

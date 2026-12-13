@@ -129,13 +129,13 @@ public class TeacherDashboardWebController {
                                    @RequestParam(defaultValue = "") List<String> enabled,
                                    RedirectAttributes redirect) {
         try {
-            if (badgeId.size() != target.size()) throw new IllegalArgumentException(Messages.text("backend.configurazione.badge.incompleta"));
+            if (badgeId.size() != target.size()) throw new IllegalArgumentException(Messages.text("backend.badge.rules.incomplete"));
             val rules = new ArrayList<ClassBadgeRule>();
             for (int i = 0; i < badgeId.size(); i++) {
                 rules.add(new ClassBadgeRule(badgeId.get(i), enabled.contains(badgeId.get(i)), target.get(i)));
             }
             teacherAuthenticationService.updateClassBadgeRules(rules);
-            redirect.addFlashAttribute("badgeSettingsSuccess", Messages.text("backend.impostazioni.dei.badge.salvate"));
+            redirect.addFlashAttribute("badgeSettingsSuccess", Messages.text("backend.badge.settings.saved"));
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("badgeSettingsError", e.getMessage());
         }
@@ -194,7 +194,7 @@ public class TeacherDashboardWebController {
                     String.format(Locale.ROOT, Messages.text("backend.analytics.average"), 0D, totalQuestions),
                     completionRate,
                     List.of(),
-                    Messages.text("backend.non.ci.sono.ancora.abbastanza.dati"));
+                    Messages.text("backend.analytics.noData"));
         }
 
         val averageScore = currentResults.stream()
@@ -206,8 +206,8 @@ public class TeacherDashboardWebController {
         val difficultQuestions = difficultQuestionsData.questions();
         val difficultQuestionsMessage = difficultQuestions.isEmpty()
                 ? (difficultQuestionsData.hasAttempts()
-                ? Messages.text("backend.tutte.le.risposte.sono.corrette")
-                : Messages.text("backend.non.ci.sono.ancora.abbastanza.dati"))
+                ? Messages.text("backend.analytics.allCorrect")
+                : Messages.text("backend.analytics.noData"))
                 : "";
 
         return new QuizResultAnalytics(
@@ -277,7 +277,7 @@ public class TeacherDashboardWebController {
                 .limit(3)
                 .map(stat -> new DifficultQuestion(
                         stat.index() + 1,
-                        stat.text() == null || stat.text().isBlank() ? Messages.text("backend.domanda.senza.testo") : stat.text(),
+                        stat.text() == null || stat.text().isBlank() ? Messages.text("backend.question.empty") : stat.text(),
                         Messages.text("backend.analytics.errors", stat.errors(), stat.attempts())
                 ))
                 .toList();
@@ -296,13 +296,13 @@ public class TeacherDashboardWebController {
                                         @RequestParam("confirmPassword") String confirmPassword,
                                         Model model) {
         if (!newPassword.equals(confirmPassword)) {
-            model.addAttribute("profileError", Messages.text("backend.le.nuove.password.non.coincidono"));
+            model.addAttribute("profileError", Messages.text("backend.password.new.mismatch"));
             return "admin/profile";
         }
 
         try {
             teacherAuthenticationService.changePassword(teacherAuthenticationService.getCurrentTeacher(), currentPassword, newPassword);
-            model.addAttribute("profileSuccess", Messages.text("backend.password.aggiornata.con.successo"));
+            model.addAttribute("profileSuccess", Messages.text("backend.password.updated"));
             return "admin/profile";
         } catch (IllegalArgumentException ex) {
             model.addAttribute("profileError", ex.getMessage());
@@ -420,7 +420,7 @@ public class TeacherDashboardWebController {
                                        RedirectAttributes redirectAttributes) {
         ensureAdmin();
         val temporaryPassword = teacherAdministrationService.resetTeacherPassword(id, teacherAuthenticationService.getCurrentTeacher());
-        redirectAttributes.addFlashAttribute("teacherResetSuccess", String.format(Messages.text("backend.password.resettata.correttamente.a.s"), temporaryPassword));
+        redirectAttributes.addFlashAttribute("teacherResetSuccess", String.format(Messages.text("backend.password.reset"), temporaryPassword));
         return "redirect:/teacher/system/teachers";
     }
 

@@ -124,7 +124,7 @@ public class WikimediaSemanticImageSearchService implements WikimediaImageSearch
                 .distinct()
                 .toList();
         if (cleanedKeywords.isEmpty()) {
-            throw new IllegalArgumentException(Messages.text("backend.nessuna.keyword.valida"));
+            throw new IllegalArgumentException(Messages.text("backend.keyword.empty"));
         }
         return cleanedKeywords;
     }

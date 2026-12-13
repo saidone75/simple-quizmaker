@@ -38,7 +38,7 @@ public class QuizSubmissionDto {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class Request {
-        @NotNull(message = "{backend.le.risposte.sono.obbligatorie}")
+        @NotNull(message = "{backend.answers.required}")
         private List<Integer> answers;
     }
 

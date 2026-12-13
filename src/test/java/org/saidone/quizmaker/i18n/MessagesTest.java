@@ -36,13 +36,13 @@ class MessagesTest {
 
     @Test
     void defaultsToItalianAndFormatsBackendMessagesInEnglish() {
-        assertThat(Messages.text("backend.quiz.non.trovato")).isEqualTo("Quiz non trovato");
+        assertThat(Messages.text("backend.quiz.notFound")).isEqualTo("Quiz non trovato");
         LocaleContextHolder.setLocale(Locale.ENGLISH);
-        assertThat(Messages.text("backend.studente.non.trovato.s", "student-id")).isEqualTo("Student not found: student-id");
-        assertThat(Messages.clientMessages()).containsEntry("js.domanda.0.di.1", "Question {0} of {1}");
+        assertThat(Messages.text("backend.student.id.notFound", "student-id")).isEqualTo("Student not found: student-id");
+        assertThat(Messages.clientMessages()).containsEntry("js.question.progress", "Question {0} of {1}");
         assertThat(Messages.clientMessages().keySet()).noneMatch(key -> key.startsWith("backend."));
         LocaleContextHolder.setLocale(Locale.GERMAN);
-        assertThat(Messages.text("backend.quiz.non.trovato")).isEqualTo("Quiz non trovato");
+        assertThat(Messages.text("backend.quiz.notFound")).isEqualTo("Quiz non trovato");
     }
 
     private Properties catalog(String name) throws Exception {

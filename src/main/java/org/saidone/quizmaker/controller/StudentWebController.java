@@ -105,14 +105,14 @@ public class StudentWebController {
                                HttpSession session,
                                Model model) {
         if (keyword == null || keyword.trim().length() != 5) {
-            model.addAttribute("loginError", Messages.text("backend.la.parola.chiave.deve.avere.5.caratteri"));
+            model.addAttribute("loginError", Messages.text("backend.keyword.length"));
             return "student-login";
         }
 
         val normalizedKeyword = keyword.trim().toLowerCase(Locale.ROOT);
         val clientIp = RequestFingerprint.clientIp(request);
         if (bruteForceProtectionService.isStudentLoginBlocked(clientIp, normalizedKeyword)) {
-            model.addAttribute("loginError", Messages.text("backend.troppi.tentativi.di.accesso.riprova.tra.qualche.minuto"));
+            model.addAttribute("loginError", Messages.text("backend.login.rateLimit"));
             return "student-login";
         }
 
@@ -124,7 +124,7 @@ public class StudentWebController {
                 .orElseGet(() -> {
                     bruteForceProtectionService.recordStudentLoginFailureByIp(clientIp);
                     bruteForceProtectionService.recordStudentLoginFailureByKeyword(normalizedKeyword);
-                    model.addAttribute("loginError", Messages.text("backend.parola.chiave.non.valida"));
+                    model.addAttribute("loginError", Messages.text("backend.keyword.invalid"));
                     return "student-login";
                 });
     }

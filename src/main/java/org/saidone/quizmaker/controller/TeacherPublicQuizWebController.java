@@ -65,7 +65,7 @@ public class TeacherPublicQuizWebController {
                          RedirectAttributes attributes) {
         try {
             quizService.updatePublicAccess(id, enabled, teacherAuthenticationService.getCurrentTeacher());
-            attributes.addFlashAttribute("publicAccessSuccess", enabled ? Messages.text("backend.anonymous.enabled") : Messages.text("backend.accesso.anonimo.disattivato"));
+            attributes.addFlashAttribute("publicAccessSuccess", enabled ? Messages.text("backend.anonymous.enabled") : Messages.text("backend.anonymous.disabled"));
         } catch (IllegalArgumentException exception) {
             attributes.addFlashAttribute("publicAccessError", exception.getMessage());
         }
@@ -76,7 +76,7 @@ public class TeacherPublicQuizWebController {
     public ResponseEntity<byte[]> qr(@PathVariable UUID id) throws IOException {
         val quiz = findOwnedQuiz(id, teacherAuthenticationService.getCurrentTeacher());
         if (!Boolean.TRUE.equals(quiz.getPublicAccess()) || Boolean.TRUE.equals(quiz.getArchived())) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, Messages.text("backend.accesso.anonimo.non.attivo"));
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, Messages.text("backend.anonymous.inactive"));
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_PNG)
                 .body(qrCodeService.png(publicUrl(id)));
@@ -86,7 +86,7 @@ public class TeacherPublicQuizWebController {
         try {
             return quizService.findByIdForTeacher(id, teacher);
         } catch (EntityNotFoundException exception) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, Messages.text("backend.quiz.non.trovato"), exception);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, Messages.text("backend.quiz.notFound"), exception);
         }
     }
 

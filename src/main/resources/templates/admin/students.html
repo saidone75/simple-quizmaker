@@ -22,7 +22,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="quizmaker-theme-preference" th:content="${teacherThemePreference}">
-    <title th:text="#{ui.studenti.della.classe.alice.s.simple.quiz}">Studenti della classe — Alice's Simple Quiz Maker</title>
+    <title th:text="#{page.students.title}">Studenti della classe — Alice's Simple Quiz Maker</title>
     <script th:src="@{/js/theme-init.js}"></script>
     <link rel="stylesheet" th:href="@{/css/main.css}">
     <style>
@@ -54,10 +54,10 @@
 <nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div id="screen-admin" class="screen active screen-admin">
     <div class="topbar no-print">
-        <span class="topbar-title"><th:block th:text="#{ui.studenti.della.classe.2}">👨‍🎓 Studenti della classe</th:block></span>
+        <span class="topbar-title"><th:block th:text="#{ui.students.heading}">👨‍🎓 Studenti della classe</th:block></span>
         <div class="topbar-actions">
-            <a th:href="@{/teacher}" class="topbar-back"><th:block th:text="#{ui.dashboard}">← Dashboard</th:block></a>
-            <button type="button" class="topbar-back no-print" id="print-students-btn"><th:block th:text="#{ui.stampa}">🖨️ Stampa</th:block></button>
+            <a th:href="@{/teacher}" class="topbar-back"><th:block th:text="#{ui.nav.dashboard}">← Dashboard</th:block></a>
+            <button type="button" class="topbar-back no-print" id="print-students-btn"><th:block th:text="#{ui.students.print}">🖨️ Stampa</th:block></button>
             <span class="topbar-badge" sec:authentication="name">admin</span>
             <form th:action="@{/teacher/logout}" method="post" class="topbar-inline-form">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
@@ -68,30 +68,30 @@
 
     <div class="teacher-body students-page">
         <div class="editor-mode-card no-print">
-            <label class="form-label" for="new-student-name"><th:block th:text="#{ui.nome.studente}">Nome studente</th:block></label>
+            <label class="form-label" for="new-student-name"><th:block th:text="#{ui.student.name}">Nome studente</th:block></label>
             <form id="create-student-form">
-                <input id="new-student-name" class="input-field" placeholder="Nome studente" required th:placeholder="#{ui.nome.studente}">
-                <button class="quiz-next"><th:block th:text="#{ui.aggiungi.studente}">Aggiungi studente</th:block></button>
+                <input id="new-student-name" class="input-field" placeholder="Nome studente" required th:placeholder="#{ui.student.name}">
+                <button class="quiz-next"><th:block th:text="#{ui.student.add}">Aggiungi studente</th:block></button>
             </form>
-            <p class="editor-mode-subtitle badge-editor-note"><th:block th:text="#{ui.verra.generata.automaticamente.una.parola.chiave.univoca}">Verrà generata automaticamente una parola chiave univoca di 5 caratteri.</th:block></p>
+            <p class="editor-mode-subtitle badge-editor-note"><th:block th:text="#{ui.student.keyword.help}">Verrà generata automaticamente una parola chiave univoca di 5 caratteri.</th:block></p>
         </div>
 
         <div class="students-print-card about-card" th:if="${!students.isEmpty()}">
             <div class="result-group-header students-password-header no-print">
                 <h2 style="font-size:1rem;">
                     <span>🔐</span>
-                    <span><th:block th:text="#{ui.password.studenti}">Password studenti</th:block></span>
+                    <span><th:block th:text="#{ui.students.passwords}">Password studenti</th:block></span>
                 </h2>
                 <button class="btn-unlock-all" id="regenerate-all-passwords-btn">
-                    <th:block th:text="#{ui.rigenera.tutte.le.password}">🔐 Rigenera tutte le password</th:block>
+                    <th:block th:text="#{ui.passwords.regenerateAll}">🔐 Rigenera tutte le password</th:block>
                 </button>
             </div>
             <table class="students-table">
                 <thead>
                 <tr>
-                    <th><th:block th:text="#{ui.studente}">Studente</th:block></th>
-                    <th><th:block th:text="#{ui.parola.chiave}">Parola chiave</th:block></th>
-                    <th class="print-hide"><th:block th:text="#{ui.azione}">Azione</th:block></th>
+                    <th><th:block th:text="#{ui.student}">Studente</th:block></th>
+                    <th><th:block th:text="#{ui.keyword}">Parola chiave</th:block></th>
+                    <th class="print-hide"><th:block th:text="#{ui.action}">Azione</th:block></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -100,22 +100,22 @@
                     <td class="js-copy-keyword student-keyword"
                         title="Clicca per copiare"
                         th:data-keyword="${student.loginKeyword}"
-                        th:text="${student.loginKeyword}" th:title="#{ui.clicca.per.copiare}">ABCDE</td>
+                        th:text="${student.loginKeyword}" th:title="#{ui.keyword.copy}">ABCDE</td>
                     <td class="print-hide">
                         <div class="student-actions">
                             <a th:href="@{/teacher/students/{id}/badges(id=${student.id})}"
                                class="btn-regenerate-password topbar-back-link"
-                               th:aria-label="'Badge di ' + ${student.fullName}"><th:block th:text="#{ui.badge}">🏅 Badge</th:block></a>
+                               th:aria-label="'Badge di ' + ${student.fullName}"><th:block th:text="#{ui.badges.link}">🏅 Badge</th:block></a>
                             <button class="btn-regenerate-password js-regenerate-student-password"
                                     title="Rigenera parola chiave"
-                                    th:data-id="${student.id}" th:title="#{ui.rigenera.parola.chiave}">
+                                    th:data-id="${student.id}" th:title="#{ui.keyword.regenerate}">
                                 <span class="btn-regenerate-icon-mobile" aria-hidden="true">🔁</span>
-                                <span class="btn-regenerate-text"><th:block th:text="#{ui.rigenera.password}">🔐 Rigenera password</th:block></span>
+                                <span class="btn-regenerate-text"><th:block th:text="#{ui.password.regenerate}">🔐 Rigenera password</th:block></span>
                             </button>
                             <button class="btn-icon-action btn-delete-quiz js-delete-student"
                                     title="Elimina studente"
                                     th:data-id="${student.id}"
-                                    th:data-name="${student.fullName}" th:title="#{ui.elimina.studente}">🗑</button>
+                                    th:data-name="${student.fullName}" th:title="#{ui.student.delete}">🗑</button>
                         </div>
                     </td>
                 </tr>
@@ -123,16 +123,16 @@
             </table>
         </div>
         <details class="about-card class-badges-card no-print" th:open="${badgeSettingsSuccess != null or badgeSettingsError != null}">
-            <summary class="accordion-summary"><span><th:block th:text="#{ui.badge.della.classe}">🏅 Badge della classe</th:block></span><span class="analytics-accordion-icon" aria-hidden="true">▼</span></summary>
+            <summary class="accordion-summary"><span><th:block th:text="#{ui.badges.class}">🏅 Badge della classe</th:block></span><span class="analytics-accordion-icon" aria-hidden="true">▼</span></summary>
             <div class="class-badges-content">
-                <p><th:block th:text="#{ui.personalizza.i.premi.di.percorso.e.costanza}">Personalizza i premi di Percorso e Costanza per tutti i tuoi studenti.</th:block></p>
-                <p><th:block th:text="#{ui.i.giorni.non.devono.essere.consecutivi.le}">I giorni non devono essere consecutivi. Le modifiche valgono dalle prossime consegne;
+                <p><th:block th:text="#{ui.badges.class.help}">Personalizza i premi di Percorso e Costanza per tutti i tuoi studenti.</th:block></p>
+                <p><th:block th:text="#{ui.badges.class.rulesHelp}">I giorni non devono essere consecutivi. Le modifiche valgono dalle prossime consegne;
                     i badge già guadagnati restano acquisiti.</th:block></p>
                 <output class="alert alert-success" th:if="${badgeSettingsSuccess}" th:text="${badgeSettingsSuccess}"></output>
                 <div class="alert alert-error" role="alert" th:if="${badgeSettingsError}" th:text="${badgeSettingsError}"></div>
                 <form class="ai-grid" method="post" th:action="@{/teacher/students/badges}">
                     <fieldset class="editor-mode-card" th:each="category : ${ {'journey', 'consistency'} }">
-                        <legend th:text="${#messages.msg('badge.category.' + category)}"><th:block th:text="#{ui.label.journey}">Percorso</th:block></legend>
+                        <legend th:text="${#messages.msg('badge.category.' + category)}"><th:block th:text="#{ui.badge.journey}">Percorso</th:block></legend>
                         <div class="class-badge-row" th:each="badge : ${classBadgeSettings}" th:if="${badge.category == category}">
                             <input type="hidden" name="badgeId" th:value="${badge.id}">
                             <label class="share-option">
@@ -140,18 +140,18 @@
                                 <span th:text="${badge.emoji + ' ' + badge.name}">Badge</span>
                             </label>
                             <label class="class-badge-target">
-                                <span th:text="${(category == 'journey' ? #messages.msg('ui.quiz.diversi.completati') : #messages.msg('ui.giorni.diversi.di.attivita'))}">Soglia</span>
+                                <span th:text="${(category == 'journey' ? #messages.msg('ui.badges.quizzesTarget') : #messages.msg('ui.badges.daysTarget'))}">Soglia</span>
                                 <input class="input-field" type="number" name="target" min="1" max="10000" required th:value="${badge.target}">
                             </label>
                         </div>
                     </fieldset>
-                    <button type="submit" class="quiz-next"><th:block th:text="#{ui.salva.impostazioni}">Salva impostazioni</th:block></button>
+                    <button type="submit" class="quiz-next"><th:block th:text="#{ui.badges.class.save}">Salva impostazioni</th:block></button>
                 </form>
             </div>
         </details>
         <div class="manage-empty" th:if="${students.isEmpty()}">
             <span>👧</span>
-            <th:block th:text="#{ui.non.e.stato.ancora.inserito.alcuno.studente}">Non è stato ancora inserito alcuno studente.</th:block>
+            <th:block th:text="#{ui.students.empty}">Non è stato ancora inserito alcuno studente.</th:block>
         </div>
     </div>
 </div>
@@ -159,19 +159,19 @@
 <div id="delete-student-modal" class="modal-overlay" style="display:none">
     <div class="modal-box">
         <span class="modal-emoji">🗑️</span>
-        <p class="modal-title"><th:block th:text="#{ui.eliminare.lo.studente}">Eliminare lo studente?</th:block></p>
+        <p class="modal-title"><th:block th:text="#{ui.student.delete.confirm}">Eliminare lo studente?</th:block></p>
         <p class="modal-sub" id="delete-student-modal-sub"></p>
         <div class="modal-btns">
-            <button class="btn-modal btn-modal-cancel" id="close-delete-student-modal-btn"><th:block th:text="#{ui.annulla}">Annulla</th:block></button>
-            <button class="btn-modal btn-modal-confirm" id="delete-student-confirm-btn"><th:block th:text="#{ui.elimina.2}">Elimina</th:block></button>
+            <button class="btn-modal btn-modal-cancel" id="close-delete-student-modal-btn"><th:block th:text="#{ui.cancel}">Annulla</th:block></button>
+            <button class="btn-modal btn-modal-confirm" id="delete-student-confirm-btn"><th:block th:text="#{ui.delete}">Elimina</th:block></button>
         </div>
     </div>
 </div>
 
-<script th:src="@{/js/main.js(v=i18n-1)}"></script>
+<script th:src="@{/js/main.js(v=i18n-2)}"></script>
 <meta name="quizmaker-csrf-token" th:content="${_csrf.token}">
 <meta name="quizmaker-csrf-header" th:content="${_csrf.headerName}">
-<script th:src="@{/js/admin-students.js(v=i18n-1)}"></script>
+<script th:src="@{/js/admin-students.js(v=i18n-2)}"></script>
 
 </body>
 </html>

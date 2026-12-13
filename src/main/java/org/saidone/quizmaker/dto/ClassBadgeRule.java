@@ -20,10 +20,10 @@ public record ClassBadgeRule(String id, boolean enabled, int target) implements 
         if (rules == null) return defaults();
         val known = defaults().stream().map(ClassBadgeRule::id).toList();
         val seen = new HashSet<String>();
-        if (rules.size() != known.size()) throw new IllegalArgumentException(Messages.text("backend.configura.tutti.e.cinque.i.badge.della.classe"));
+        if (rules.size() != known.size()) throw new IllegalArgumentException(Messages.text("backend.badge.rules.required"));
         for (val rule : rules) {
             if (rule == null || !known.contains(rule.id()) || !seen.add(rule.id()) || rule.target() < 1 || rule.target() > 10000)
-                throw new IllegalArgumentException(Messages.text("backend.ogni.badge.richiede.una.soglia.tra.1.e"));
+                throw new IllegalArgumentException(Messages.text("backend.badge.rule.invalid"));
         }
         return List.copyOf(rules);
     }

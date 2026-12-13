@@ -63,21 +63,21 @@ public class TeacherAuthWebController {
                                   HttpServletRequest request,
                                   Model model) {
         if (!bruteForceProtectionService.consumeRegisterAttempt(RequestFingerprint.clientIp(request))) {
-            model.addAttribute("registerError", Messages.text("backend.troppi.tentativi.ravvicinati.riprova.tra.qualche.minuto"));
+            model.addAttribute("registerError", Messages.text("backend.request.rateLimit"));
             model.addAttribute("username", username);
             populateTurnstileModel(model);
             return "admin/register";
         }
 
         if (!turnstileCaptchaService.verifyToken(turnstileToken, RequestFingerprint.clientIp(request))) {
-            model.addAttribute("registerError", Messages.text("backend.verifica.captcha.non.riuscita.riprova"));
+            model.addAttribute("registerError", Messages.text("backend.captcha.failed"));
             model.addAttribute("username", username);
             populateTurnstileModel(model);
             return "admin/register";
         }
 
         if (!password.equals(confirmPassword)) {
-            model.addAttribute("registerError", Messages.text("backend.le.password.non.coincidono"));
+            model.addAttribute("registerError", Messages.text("backend.password.mismatch"));
             model.addAttribute("username", username);
             populateTurnstileModel(model);
             return "admin/register";

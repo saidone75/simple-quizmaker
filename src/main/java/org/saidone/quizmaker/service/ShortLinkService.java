@@ -57,10 +57,10 @@ public class ShortLinkService {
         length = properties.getLength();
         if (alphabet == null || !alphabet.matches("[a-zA-Z0-9]{2,62}")
                 || alphabet.chars().distinct().count() != alphabet.length()) {
-            throw new IllegalArgumentException(Messages.text("backend.short.link.alphabet.must.contain.262.distinct.ascii"));
+            throw new IllegalArgumentException(Messages.text("backend.shortLink.alphabet.invalid"));
         }
         if (length < 8 || length > 64) {
-            throw new IllegalArgumentException(Messages.text("backend.short.link.length.must.be.between.8.and"));
+            throw new IllegalArgumentException(Messages.text("backend.shortLink.length.invalid"));
         }
     }
 
@@ -80,7 +80,7 @@ public class ShortLinkService {
                 log.debug("Conflitto durante la creazione del link breve: nuovo tentativo {}/{}", attempt + 2, MAX_ATTEMPTS);
             }
         }
-        throw new IllegalStateException(Messages.text("backend.unable.to.create.short.link"));
+        throw new IllegalStateException(Messages.text("backend.shortLink.createFailed"));
     }
 
     /** Existing codes remain valid if generation rules change later. */
@@ -98,12 +98,12 @@ public class ShortLinkService {
     private void validateTargetPath(String targetPath) {
         if (targetPath == null || targetPath.length() > 512 || !targetPath.startsWith("/")
                 || targetPath.startsWith("//") || targetPath.contains("\\")) {
-            throw new IllegalArgumentException(Messages.text("backend.short.links.require.an.internal.absolute.path"));
+            throw new IllegalArgumentException(Messages.text("backend.shortLink.path.internal"));
         }
         val uri = URI.create(targetPath);
         if (uri.isAbsolute() || uri.getRawAuthority() != null || uri.getRawFragment() != null
                 || targetPath.chars().anyMatch(Character::isISOControl)) {
-            throw new IllegalArgumentException(Messages.text("backend.invalid.short.link.path"));
+            throw new IllegalArgumentException(Messages.text("backend.shortLink.path.invalid"));
         }
     }
 }

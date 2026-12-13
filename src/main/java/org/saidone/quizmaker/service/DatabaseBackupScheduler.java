@@ -88,7 +88,7 @@ public class DatabaseBackupScheduler {
             // Use a dedicated pool checkout, outside any Spring-managed transaction.
             try (val connection = dataSource.getConnection()) {
                 if (!connection.getAutoCommit()) {
-                    throw new SQLException(Messages.text("backend.il.backup.richiede.una.connessione.fuori.da.una"));
+                    throw new SQLException(Messages.text("backend.backup.transactionActive"));
                 }
                 try (val statement = connection.prepareStatement("VACUUM main INTO ?")) {
                     statement.setString(1, temporaryBackup.toString());
@@ -119,7 +119,7 @@ public class DatabaseBackupScheduler {
              val statement = connection.createStatement();
              val result = statement.executeQuery("PRAGMA integrity_check")) {
             if (!result.next() || !"ok".equalsIgnoreCase(result.getString(1)) || result.next()) {
-                throw new SQLException(Messages.text("backend.controllo.di.integrita.del.backup.sqlite.fallito"));
+                throw new SQLException(Messages.text("backend.backup.integrityFailed"));
             }
         }
     }

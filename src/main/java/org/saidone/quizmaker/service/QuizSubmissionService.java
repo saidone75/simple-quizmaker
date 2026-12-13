@@ -68,9 +68,9 @@ public class QuizSubmissionService {
     @Transactional(readOnly = true)
     public QuizSubmissionDto.Review review(UUID quizId, Student student) {
         val quiz = quizRepository.findByIdAndTeacherAndPublishedTrueAndArchivedFalse(quizId, student.getTeacher())
-                .orElseThrow(() -> new EntityNotFoundException(Messages.text("backend.quiz.non.trovato")));
+                .orElseThrow(() -> new EntityNotFoundException(Messages.text("backend.quiz.notFound")));
         val submission = quizSubmissionRepository.findByStudentIdAndQuizId(student.getId(), quizId)
-                .orElseThrow(() -> new EntityNotFoundException(Messages.text("backend.quiz.non.ancora.completato")));
+                .orElseThrow(() -> new EntityNotFoundException(Messages.text("backend.quiz.incomplete")));
         val obsolete = submission.getVersion() < quiz.getVersion();
         return new QuizSubmissionDto.Review(obsolete ? List.of() : submission.getAnswers(), submission.getScore(),
                 submission.getTotalQuestions(), submission.getVersion(), quiz.getVersion(), obsolete, submission.getSubmittedAt());
@@ -79,11 +79,11 @@ public class QuizSubmissionService {
     @Transactional
     public QuizSubmissionDto.Response submit(UUID quizId, Student student, List<Integer> answers) {
         val quiz = quizRepository.findByIdAndTeacherAndPublishedTrueAndArchivedFalse(quizId, student.getTeacher())
-                .orElseThrow(() -> new EntityNotFoundException(String.format(Messages.text("backend.quiz.non.trovato.s"), quizId)));
+                .orElseThrow(() -> new EntityNotFoundException(String.format(Messages.text("backend.quiz.id.notFound"), quizId)));
 
         val existingSubmission = quizSubmissionRepository.findByStudentIdAndQuizId(student.getId(), quizId);
         if (existingSubmission.isPresent() && !Boolean.TRUE.equals(existingSubmission.get().getUnlocked())) {
-            throw new IllegalStateException(Messages.text("backend.quiz.gia.completato.la.maestra.deve.sbloccarlo"));
+            throw new IllegalStateException(Messages.text("backend.quiz.completed"));
         }
 
         int score = calculateScore(quiz, answers);
@@ -131,7 +131,7 @@ public class QuizSubmissionService {
     @PreAuthorize("@teacherAuthorizationPolicy.canManageQuiz(#quizId, #teacher)")
     public void unlockQuizForStudent(UUID studentId, UUID quizId, Teacher teacher) {
         val submission = quizSubmissionRepository.findByStudentIdAndQuizIdAndStudentTeacherAndQuizTeacher(studentId, quizId, teacher, teacher)
-                .orElseThrow(() -> new EntityNotFoundException(Messages.text("backend.consegna.non.trovata.per.studente.quiz")));
+                .orElseThrow(() -> new EntityNotFoundException(Messages.text("backend.submission.notFound")));
         submission.setUnlocked(true);
         quizSubmissionRepository.save(submission);
     }

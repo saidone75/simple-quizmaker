@@ -48,7 +48,7 @@ public class QuizQrCodeService {
             ImageIO.write(image, "png", output);
             return output.toByteArray();
         } catch (WriterException exception) {
-            throw new IOException(Messages.text("backend.impossibile.generare.il.qr.code.del.quiz"), exception);
+            throw new IOException(Messages.text("backend.qr.failed"), exception);
         }
     }
 }

@@ -64,9 +64,9 @@ public class QuestionImageAuthorizationPolicy {
         try {
             imageId = UUID.fromString(value.trim());
         } catch (IllegalArgumentException _) {
-            throw new AccessDeniedException(Messages.text("backend.riferimento.immagine.non.valido"));
+            throw new AccessDeniedException(Messages.text("backend.image.reference.invalid"));
         }
-        if (!canUse(imageId, teacher)) throw new AccessDeniedException(Messages.text("backend.accesso.immagine.non.consentito"));
+        if (!canUse(imageId, teacher)) throw new AccessDeniedException(Messages.text("backend.image.forbidden"));
     }
 
     private boolean canUse(UUID imageId, Teacher teacher) {
