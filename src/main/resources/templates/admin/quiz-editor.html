@@ -17,24 +17,26 @@
   -->
 
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" th:lang="${interfaceLanguage}" th:dir="${interfaceDirection}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="quizmaker-theme-preference" th:content="${teacherThemePreference}">
     <meta name="quizmaker-image-upload-enabled" th:content="${teacherImageUploadEnabled}">
-    <title th:text="${quiz != null ? 'Modifica Quiz' : 'Nuovo Quiz'} + ' — QuizMaker'">Quiz Editor</title>
+    <title th:text="${(quiz != null ? #messages.msg('ui.modifica.quiz') : #messages.msg('ui.nuovo.quiz')) + #messages.msg('ui.quizmaker')}">Quiz Editor</title>
     <script th:src="@{/js/theme-init.js}"></script>
     <link rel="stylesheet" th:href="@{/css/main.css}">
+    <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
+<nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div id="screen-editor" class="screen active screen-admin">
 
     <!-- TOPBAR -->
     <div class="topbar">
-        <span class="topbar-title" th:text="${quiz != null ? '✏️ Modifica Quiz' : '✏️ Nuovo Quiz'}">✏️ Quiz</span>
-        <a th:href="@{/teacher}" class="topbar-back">← Dashboard</a>
-        <span class="topbar-badge" id="q-count-badge">0 domande</span>
+        <span class="topbar-title" th:text="${(quiz != null ? #messages.msg('ui.modifica.quiz.2') : #messages.msg('ui.nuovo.quiz.2'))}">✏️ Quiz</span>
+        <a th:href="@{/teacher}" class="topbar-back"><th:block th:text="#{ui.dashboard}">← Dashboard</th:block></a>
+        <span class="topbar-badge" id="q-count-badge"><th:block th:text="#{ui.0.domande}">0 domande</th:block></span>
         <form th:action="@{/teacher/logout}" method="post" class="topbar-inline-form">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
             <button type="submit" class="topbar-back">Logout</button>
@@ -45,126 +47,126 @@
     <div class="teacher-body">
         <div class="editor-mode-card editor-mode-card-spaced">
             <div class="form-group">
-                <label class="form-label" for="quiz-format-input">Tipo di quiz</label>
+                <label class="form-label" for="quiz-format-input"><th:block th:text="#{ui.tipo.di.quiz}">Tipo di quiz</th:block></label>
                 <select id="quiz-format-input" class="input-field" aria-describedby="quiz-format-help">
-                    <option value="4">Scelta multipla — 4 risposte</option>
-                    <option value="3">Scelta multipla — 3 risposte</option>
-                    <option value="2">Scelta multipla — 2 risposte</option>
-                    <option value="true-false">Vero o falso</option>
+                    <option value="4" th:text="#{ui.scelta.multipla.4.risposte}">Scelta multipla — 4 risposte</option>
+                    <option value="3" th:text="#{ui.scelta.multipla.3.risposte}">Scelta multipla — 3 risposte</option>
+                    <option value="2" th:text="#{ui.scelta.multipla.2.risposte}">Scelta multipla — 2 risposte</option>
+                    <option value="true-false" th:text="#{ui.vero.o.falso}">Vero o falso</option>
                 </select>
             </div>
-            <p id="quiz-format-help" class="editor-mode-subtitle">Il formato scelto si applica a tutte le domande, anche generate con AI.</p>
+            <p id="quiz-format-help" class="editor-mode-subtitle"><th:block th:text="#{ui.il.formato.scelto.si.applica.a.tutte}">Il formato scelto si applica a tutte le domande, anche generate con AI.</th:block></p>
         </div>
 
         <div class="editor-mode-card editor-mode-card-ai" th:if="${aiEnabled and quiz == null}">
             <div class="editor-mode-header">
-                <div class="section-label">Genera quiz con AI</div>
-                <div class="editor-mode-subtitle">Parti da un argomento o da un file e lascia creare all'AI la prima bozza.</div>
+                <div class="section-label"><th:block th:text="#{ui.genera.quiz.con.ai}">Genera quiz con AI</th:block></div>
+                <div class="editor-mode-subtitle"><th:block th:text="#{ui.parti.da.un.argomento.o.da.un}">Parti da un argomento o da un file e lascia creare all'AI la prima bozza.</th:block></div>
             </div>
             <div class="ai-grid">
                 <div>
-                    <label class="form-label" for="ai-topic-input">Argomento / testo</label>
-                    <textarea id="ai-topic-input" class="input-field ai-textarea" placeholder="Es: Rivoluzione francese, personaggi principali e conseguenze..."></textarea>
+                    <label class="form-label" for="ai-topic-input"><th:block th:text="#{ui.argomento.testo}">Argomento / testo</th:block></label>
+                    <textarea id="ai-topic-input" class="input-field ai-textarea" placeholder="Es: Rivoluzione francese, personaggi principali e conseguenze..." th:placeholder="#{ui.es.rivoluzione.francese.personaggi.principali.e.conseguenze}"></textarea>
                 </div>
                 <div>
-                    <label class="form-label" for="ai-file-input">Documento (PDF, DOCX o TXT)</label>
+                    <label class="form-label" for="ai-file-input"><th:block th:text="#{ui.documento.pdf.docx.o.txt}">Documento (PDF, DOCX o TXT)</th:block></label>
                     <input type="file" id="ai-file-input" class="input-field" accept=".pdf,.docx,.txt,.md,.csv">
                 </div>
                 <div>
-                    <label class="form-label" for="ai-number-input">Numero di domande</label>
+                    <label class="form-label" for="ai-number-input"><th:block th:text="#{ui.numero.di.domande}">Numero di domande</th:block></label>
                     <input type="number" id="ai-number-input" class="input-field" min="1" max="30" value="10">
                 </div>
                 <div>
-                    <label class="form-label" for="ai-difficulty-input">Difficoltà</label>
+                    <label class="form-label" for="ai-difficulty-input"><th:block th:text="#{ui.difficolta}">Difficoltà</th:block></label>
                     <select id="ai-difficulty-input" class="input-field">
-                        <option>Facile</option>
-                        <option selected>Medio</option>
-                        <option>Difficile</option>
+                        <option value="Facile" th:text="#{ui.label.easy}">Facile</option>
+                        <option selected value="Medio" th:text="#{ui.label.medium}">Medio</option>
+                        <option value="Difficile" th:text="#{ui.label.hard}">Difficile</option>
                     </select>
                 </div>
                 <div>
-                    <label class="form-label" for="ai-tone-input">Tono</label>
+                    <label class="form-label" for="ai-tone-input"><th:block th:text="#{ui.label.tone}">Tono</th:block></label>
                     <select id="ai-tone-input" class="input-field">
-                        <option selected>Professionale</option>
-                        <option>Giocoso</option>
-                        <option>Motivazionale</option>
-                        <option>Neutro</option>
+                        <option selected value="Professionale" th:text="#{ui.label.professional}">Professionale</option>
+                        <option value="Giocoso" th:text="#{ui.label.playful}">Giocoso</option>
+                        <option value="Motivazionale" th:text="#{ui.label.encouraging}">Motivazionale</option>
+                        <option value="Neutro" th:text="#{ui.label.neutral}">Neutro</option>
                     </select>
                 </div>
                 <div th:if="${teacherImageUploadEnabled}">
                     <label class="teacher-ai-toggle-label ai-image-toggle-label" for="ai-include-images-input">
                         <input type="checkbox" id="ai-include-images-input">
-                        Lascia scegliere all'AI un'immagine pertinente per ogni domanda
+                        <th:block th:text="#{ui.lascia.scegliere.all.ai.un.immagine.pertinente}">Lascia scegliere all'AI un'immagine pertinente per ogni domanda</th:block>
                     </label>
                 </div>
             </div>
-            <button class="btn-add-question" style="margin-top:10px" id="generate-quiz-ai-btn">🤖 Genera con AI</button>
+            <button class="btn-add-question" style="margin-top:10px" id="generate-quiz-ai-btn"><th:block th:text="#{ui.genera.con.ai}">🤖 Genera con AI</th:block></button>
             <div id="ai-generation-msg" class="validation-msg" style="margin-top:8px"></div>
         </div>
 
         <div class="editor-mode-divider" aria-hidden="true" th:if="${aiEnabled and quiz == null}">
-            <span>oppure</span>
+            <span><th:block th:text="#{ui.label.or}">oppure</th:block></span>
         </div>
 
         <div class="editor-mode-card editor-mode-card-manual">
             <div class="editor-mode-header">
-                <div class="section-label" th:text="${quiz != null ? 'Modifica quiz' : 'Crea quiz manualmente'}">Crea quiz manualmente</div>
-                <div class="editor-mode-subtitle" th:text="${quiz != null ? 'Aggiorna titolo, emoji e domande del quiz.' : 'Inserisci titolo, emoji e domande personalizzate una per una.'}">Inserisci titolo, emoji e domande personalizzate una per una.</div>
+                <div class="section-label" th:text="${(quiz != null ? #messages.msg('ui.modifica.quiz.3') : #messages.msg('ui.crea.quiz.manualmente'))}">Crea quiz manualmente</div>
+                <div class="editor-mode-subtitle" th:text="${(quiz != null ? #messages.msg('ui.aggiorna.titolo.emoji.e.domande.del.quiz') : #messages.msg('ui.inserisci.titolo.emoji.e.domande.personalizzate.una'))}">Inserisci titolo, emoji e domande personalizzate una per una.</div>
             </div>
 
-            <label class="form-label" for="quiz-title-input">Nome del quiz</label>
+            <label class="form-label" for="quiz-title-input"><th:block th:text="#{ui.nome.del.quiz}">Nome del quiz</th:block></label>
             <input type="text" id="quiz-title-input" class="input-field"
                    placeholder="Es: Quiz sulla Preistoria 🦕"
                    th:value="${quiz?.title}"
-                  >
+                   th:placeholder="#{ui.es.quiz.sulla.preistoria}">
 
-            <label class="form-label profile-password-submit" for="quiz-emoji-input">Emoji del quiz</label>
+            <label class="form-label profile-password-submit" for="quiz-emoji-input"><th:block th:text="#{ui.emoji.del.quiz}">Emoji del quiz</th:block></label>
             <input type="text" id="quiz-emoji-input" class="input-field"
                    placeholder="Es: 🦕" maxlength="4" style="width:80px"
-                   th:value="${quiz?.emoji}">
+                   th:value="${quiz?.emoji}" th:placeholder="#{ui.es}">
 
-            <div class="section-label profile-password-submit">Domande</div>
+            <div class="section-label profile-password-submit"><th:block th:text="#{ui.domande}">Domande</th:block></div>
             <div id="questions-list" class="questions-list"></div>
-            <button class="btn-add-question" id="add-question-btn">+ Aggiungi domanda</button>
+            <button class="btn-add-question" id="add-question-btn"><th:block th:text="#{ui.aggiungi.domanda}">+ Aggiungi domanda</th:block></button>
         </div>
 
         <section class="editor-mode-card badge-editor" aria-labelledby="quiz-badges-title">
             <div class="editor-mode-header">
-                <h2 id="quiz-badges-title" class="section-label">🏅 Premi di questo quiz</h2>
-                <p class="editor-mode-subtitle">I badge si assegnano automaticamente in base alle risposte corrette.</p>
+                <h2 id="quiz-badges-title" class="section-label"><th:block th:text="#{ui.premi.di.questo.quiz}">🏅 Premi di questo quiz</th:block></h2>
+                <p class="editor-mode-subtitle"><th:block th:text="#{ui.i.badge.si.assegnano.automaticamente.in.base}">I badge si assegnano automaticamente in base alle risposte corrette.</th:block></p>
             </div>
             <div id="quiz-badges-list"></div>
             <p id="quiz-badges-empty" class="editor-mode-subtitle" hidden>
-                Questo quiz non assegna badge specifici. Conta comunque per i premi di costanza e percorso.
+                <th:block th:text="#{ui.questo.quiz.non.assegna.badge.specifici.conta}">Questo quiz non assegna badge specifici. Conta comunque per i premi di costanza e percorso.</th:block>
             </p>
             <div class="manage-list">
-                <button type="button" class="btn-add-question" id="add-quiz-badge-btn">+ Aggiungi badge</button>
-                <button th:if="${aiEnabled}" type="button" class="btn-add-question" id="generate-quiz-badges-btn">🤖 Proponi badge con AI</button>
+                <button type="button" class="btn-add-question" id="add-quiz-badge-btn"><th:block th:text="#{ui.aggiungi.badge}">+ Aggiungi badge</th:block></button>
+                <button th:if="${aiEnabled}" type="button" class="btn-add-question" id="generate-quiz-badges-btn"><th:block th:text="#{ui.proponi.badge.con.ai}">🤖 Proponi badge con AI</th:block></button>
             </div>
             <output id="badge-generation-msg" class="badge-editor-note editor-mode-subtitle" aria-live="polite" hidden></output>
-            <p class="badge-editor-note editor-mode-subtitle">Puoi impostare fino a 8 badge. Chi raggiunge più soglie guadagna tutti i relativi premi.
+            <p class="badge-editor-note editor-mode-subtitle"><th:block th:text="#{ui.puoi.impostare.fino.a.8.badge.chi}">Puoi impostare fino a 8 badge. Chi raggiunge più soglie guadagna tutti i relativi premi.
                 Una soglia di 0% premia l’impegno di chiunque completi il quiz.
-                Modificare o rimuovere un premio non toglie i badge già guadagnati dagli studenti.</p>
-            <p th:if="${aiEnabled}" class="badge-editor-note editor-mode-subtitle">Le proposte AI si aggiungono ai premi presenti.
-                Puoi modificarle o rimuoverle prima di salvare il quiz.</p>
+                Modificare o rimuovere un premio non toglie i badge già guadagnati dagli studenti.</th:block></p>
+            <p th:if="${aiEnabled}" class="badge-editor-note editor-mode-subtitle"><th:block th:text="#{ui.le.proposte.ai.si.aggiungono.ai.premi}">Le proposte AI si aggiungono ai premi presenti.
+                Puoi modificarle o rimuoverle prima di salvare il quiz.</th:block></p>
         </section>
 
         <div id="validation-msg" class="validation-msg"></div>
         <button class="btn-start-quiz" id="save-btn">
-            <span th:text="${quiz != null ? '💾 Salva modifiche' : '🚀 Salva quiz'}">Salva</span>
+            <span th:text="${(quiz != null ? #messages.msg('ui.salva.modifiche') : #messages.msg('ui.salva.quiz'))}"><th:block th:text="#{ui.label.save}">Salva</th:block></span>
         </button>
 
     </div>
 </div>
 
-<script th:src="@{/js/main.js}"></script>
-<script th:src="@{/js/quiz-editor.js}"></script>
+<script th:src="@{/js/main.js(v=i18n-1)}"></script>
+<script th:src="@{/js/quiz-editor.js(v=i18n-1)}"></script>
 <meta name="quizmaker-csrf-token" th:content="${_csrf.token}">
 <meta name="quizmaker-csrf-header" th:content="${_csrf.headerName}">
 <div id="quiz-editor-data"
      th:attr="data-quiz-id=${quiz?.id},data-published=${quiz != null and quiz.published},data-initial-questions-json=${quizQuestionsJson},data-initial-badges-json=${quizBadgesJson}"
      hidden></div>
-<script th:src="@{/js/quiz-badges-editor.js}"></script>
+<script th:src="@{/js/quiz-badges-editor.js(v=i18n-1)}"></script>
 <script th:src="@{/js/quiz-editor-page.js}"></script>
 </body>
 </html>

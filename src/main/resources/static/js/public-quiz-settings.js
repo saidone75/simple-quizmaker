@@ -24,11 +24,11 @@ document.getElementById('copy-public-quiz-link')?.addEventListener('click', asyn
     const input = document.getElementById('public-quiz-link');
     try {
         await navigator.clipboard.writeText(input.value);
-        showToast('Link copiato');
+        showToast(QuizI18n.t('js.link.copiato'));
     } catch (error) {
         console.warn('Copia automatica del link non disponibile', error);
         input.focus();
         input.select();
-        showToast('Link selezionato: copialo con il comando Copia del dispositivo.');
+        showToast(QuizI18n.t('js.link.selezionato.copialo.con.il.comando.copia'));
     }
 });

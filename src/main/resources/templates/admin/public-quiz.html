@@ -17,54 +17,56 @@
   -->
 
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" th:lang="${interfaceLanguage}" th:dir="${interfaceDirection}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="quizmaker-theme-preference" th:content="${teacherThemePreference}">
-    <title>Accesso anonimo — Alice’s Simple Quiz Maker</title>
+    <title th:text="#{ui.accesso.anonimo.alices.simple.quiz.maker}">Accesso anonimo — Alice’s Simple Quiz Maker</title>
     <script th:src="@{/js/theme-init.js}"></script>
     <link rel="stylesheet" th:href="@{/css/main.css}">
+    <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
+<nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div class="screen active screen-admin">
     <div class="topbar">
-        <span class="topbar-title">🥷 Accesso anonimo</span>
-        <a th:href="@{/teacher}" class="topbar-back">← Dashboard</a>
+        <span class="topbar-title"><th:block th:text="#{ui.accesso.anonimo}">🥷 Accesso anonimo</th:block></span>
+        <a th:href="@{/teacher}" class="topbar-back"><th:block th:text="#{ui.dashboard}">← Dashboard</th:block></a>
     </div>
     <div class="teacher-body">
         <div class="editor-mode-card editor-mode-card-spaced">
             <h1 class="profile-heading" th:text="${quiz.emoji + ' ' + quiz.title}">Quiz</h1>
-            <p class="profile-subtitle">Chi ha il link può giocare senza account e ripetere il quiz liberamente. Risposte e punteggi non vengono registrati.</p>
+            <p class="profile-subtitle"><th:block th:text="#{ui.chi.ha.il.link.puo.giocare.senza}">Chi ha il link può giocare senza account e ripetere il quiz liberamente. Risposte e punteggi non vengono registrati.</th:block></p>
             <output th:if="${publicAccessSuccess}" th:text="${publicAccessSuccess}" class="alert alert-success badge-editor-note" aria-live="polite"></output>
             <output th:if="${publicAccessError}" th:text="${publicAccessError}" class="alert alert-error badge-editor-note" aria-live="polite"></output>
             <p class="profile-subtitle" th:unless="${teacherPublicQuizzesEnabled}">
-                Per pubblicare un quiz, abilita la creazione di quiz anonimi nel <a class="public-link" th:href="@{/teacher/profile}">profilo insegnante</a>.
+                <th:block th:text="#{ui.per.pubblicare.un.quiz.abilita.la.creazione}">Per pubblicare un quiz, abilita la creazione di quiz anonimi nel</th:block> <a class="public-link" th:href="@{/teacher/profile}"><th:block th:text="#{ui.profilo.insegnante}">profilo insegnante</th:block></a>.
             </p>
             <form th:action="@{/teacher/quiz/{id}/public(id=${quiz.id})}" method="post">
                 <div class="form-group">
                     <label class="teacher-ai-toggle-label" for="public-access-enabled">
                         <input id="public-access-enabled" type="checkbox" name="enabled" value="true" th:checked="${quiz.publicAccess}" th:disabled="${!teacherPublicQuizzesEnabled}">
-                        Abilita accesso anonimo
+                        <th:block th:text="#{ui.abilita.accesso.anonimo}">Abilita accesso anonimo</th:block>
                     </label>
                 </div>
-                <p class="editor-mode-subtitle">Questa impostazione è separata dalla pubblicazione per la classe.</p>
+                <p class="editor-mode-subtitle"><th:block th:text="#{ui.questa.impostazione.e.separata.dalla.pubblicazione.per}">Questa impostazione è separata dalla pubblicazione per la classe.</th:block></p>
             </form>
         </div>
         <div class="editor-mode-card" th:if="${quiz.publicAccess}">
-            <label class="form-label" for="public-quiz-link">Link da condividere</label>
+            <label class="form-label" for="public-quiz-link"><th:block th:text="#{ui.link.da.condividere}">Link da condividere</th:block></label>
             <input id="public-quiz-link" class="input-field" readonly th:value="${publicQuizUrl}">
             <div class="manage-list badge-editor-note">
-                <button type="button" class="topbar-back" id="copy-public-quiz-link">📋 Copia link</button>
-                <a class="topbar-back" th:href="${publicQuizUrl}" target="_blank" rel="noopener">▶️ Apri il quiz</a>
+                <button type="button" class="topbar-back" id="copy-public-quiz-link"><th:block th:text="#{ui.copia.link}">📋 Copia link</th:block></button>
+                <a class="topbar-back" th:href="${publicQuizUrl}" target="_blank" rel="noopener"><th:block th:text="#{ui.apri.il.quiz}">▶️ Apri il quiz</th:block></a>
             </div>
             <div class="quiz-media-box badge-editor-note">
-                <img class="quiz-media-img" th:src="@{/teacher/quiz/{id}/public-qr(id=${quiz.id})}" alt="QR code per aprire il quiz anonimo" width="256" height="256">
+                <img class="quiz-media-img" th:src="@{/teacher/quiz/{id}/public-qr(id=${quiz.id})}" alt="QR code per aprire il quiz anonimo" width="256" height="256" th:alt="#{ui.qr.code.per.aprire.il.quiz.anonimo}">
             </div>
         </div>
     </div>
 </div>
-<script th:src="@{/js/main.js}"></script>
-<script th:src="@{/js/public-quiz-settings.js}"></script>
+<script th:src="@{/js/main.js(v=i18n-1)}"></script>
+<script th:src="@{/js/public-quiz-settings.js(v=i18n-1)}"></script>
 </body>
 </html>

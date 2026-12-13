@@ -51,15 +51,15 @@ public class Quiz {
     @JdbcTypeCode(java.sql.Types.VARCHAR)
     private UUID id;
 
-    @NotBlank(message = "Il titolo è obbligatorio")
+    @NotBlank(message = "{backend.il.titolo.e.obbligatorio}")
     @Column(nullable = false)
     private String title;
 
-    @NotBlank(message = "L'emoji è obbligatoria")
+    @NotBlank(message = "{backend.l.emoji.e.obbligatoria}")
     @Column(nullable = false, length = 10)
     private String emoji;
 
-    @NotNull(message = "Le domande sono obbligatorie")
+    @NotNull(message = "{backend.le.domande.sono.obbligatorie}")
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "questions", nullable = false, columnDefinition = "jsonb")
     private List<Question> questions;

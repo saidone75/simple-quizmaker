@@ -23,6 +23,7 @@ import com.google.zxing.EncodeHintType;
 import com.google.zxing.WriterException;
 import com.google.zxing.qrcode.QRCodeWriter;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.springframework.stereotype.Service;
 
 import javax.imageio.ImageIO;
@@ -47,7 +48,7 @@ public class QuizQrCodeService {
             ImageIO.write(image, "png", output);
             return output.toByteArray();
         } catch (WriterException exception) {
-            throw new IOException("Impossibile generare il QR code del quiz", exception);
+            throw new IOException(Messages.text("backend.impossibile.generare.il.qr.code.del.quiz"), exception);
         }
     }
 }

@@ -21,6 +21,7 @@ package org.saidone.quizmaker.controller;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -41,7 +42,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, Object>> handleAccessDenied(AccessDeniedException ex) {
-        return errorResponse(HttpStatus.FORBIDDEN, "Accesso non consentito");
+        return errorResponse(HttpStatus.FORBIDDEN, Messages.text("backend.accesso.non.consentito"));
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
@@ -66,7 +67,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {
         log.error("Errore non gestito", ex);
-        return errorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Errore interno del server");
+        return errorResponse(HttpStatus.INTERNAL_SERVER_ERROR, Messages.text("backend.errore.interno.del.server"));
     }
 
     private ResponseEntity<Map<String, Object>> errorResponse(HttpStatus status, String message) {

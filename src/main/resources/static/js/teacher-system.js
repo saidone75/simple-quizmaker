@@ -65,8 +65,8 @@
             if (!form || !deleteTeacherModal || !deleteTeacherModalSub || !deleteTeacherConfirmBtn) {
                 return;
             }
-            const username = form.dataset.username || 'questo insegnante';
-            deleteTeacherModalSub.textContent = `Stai per eliminare "${username}". Questa azione non può essere annullata.`;
+            const username = form.dataset.username || QuizI18n.t('js.questo.insegnante');
+            deleteTeacherModalSub.textContent = QuizI18n.t('js.stai.per.eliminare.0.questa.azione.non' , username);
             deleteTeacherConfirmBtn.onclick = () => form.submit();
             deleteTeacherModal.style.display = 'flex';
         });

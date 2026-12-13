@@ -26,6 +26,7 @@ import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.apache.logging.log4j.util.Strings;
 import org.saidone.quizmaker.dto.QuestionDto;
 import org.saidone.quizmaker.entity.QuestionType;
@@ -109,14 +110,14 @@ public class OpenAiQuizGenerationService implements QuizGenerationService {
         try {
             objectMapper.readTree(QUIZ_JSON_SCHEMA_TEMPLATE.formatted("MULTIPLE_CHOICE", 4, 4, 3));
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Schema JSON di OpenAI non valido.", e);
+            throw new IllegalStateException(Messages.text("backend.schema.json.di.openai.non.valido"), e);
         }
     }
 
     @Override
     public QuizDto.Request generateQuiz(QuizGenerationRequestDto request, String attachmentText) {
         if (!StringUtils.hasText(apiKey)) {
-            throw new IllegalStateException("Chiave API di OpenAI non configurata. Imposta app.openai.api-key.");
+            throw new IllegalStateException(Messages.text("backend.chiave.api.di.openai.non.configurata.imposta.app"));
         }
 
         val payload = buildPayload(request, attachmentText);
@@ -141,7 +142,7 @@ public class OpenAiQuizGenerationService implements QuizGenerationService {
             return generatedQuiz;
         } catch (Exception e) {
             log.error("Risposta OpenAI non valida: {}", responseBody, e);
-            throw new IllegalStateException("La risposta di OpenAI non è valida o è incompleta.");
+            throw new IllegalStateException(Messages.text("backend.la.risposta.di.openai.non.e.valida.o"));
         }
     }
 
@@ -312,11 +313,11 @@ public class OpenAiQuizGenerationService implements QuizGenerationService {
                     request.getQuestionType().name(), numberOfOptions, numberOfOptions, numberOfOptions - 1), new TypeReference<Map<String, Object>>() {
             });
             if (!"object".equals(schema.get("type"))) {
-                throw new IllegalStateException("Schema OpenAI non valido: type deve essere 'object'.");
+                throw new IllegalStateException(Messages.text("backend.schema.openai.non.valido.type.deve.essere.object"));
             }
             return schema;
         } catch (Exception e) {
-            throw new IllegalStateException("Schema JSON di OpenAI non valido.", e);
+            throw new IllegalStateException(Messages.text("backend.schema.json.di.openai.non.valido"), e);
         }
     }
 }

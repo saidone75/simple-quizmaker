@@ -24,8 +24,8 @@
     const setQrVisible = (visible) => {
         qrPanel.hidden = !visible;
         qrTrigger.setAttribute('aria-expanded', String(visible));
-        qrTrigger.setAttribute('aria-label', visible ? 'Nascondi QR code' : 'Mostra il QR code per accedere al sito');
-        qrTrigger.title = visible ? 'Nascondi QR code' : 'Mostra QR code';
+        qrTrigger.setAttribute('aria-label', visible ? QuizI18n.t('ui.nascondi.qr.code') : QuizI18n.t('ui.mostra.il.qr.code.per.accedere.al'));
+        qrTrigger.title = visible ? QuizI18n.t('ui.nascondi.qr.code') : QuizI18n.t('ui.mostra.qr.code');
     };
     qrTrigger?.addEventListener('click', () => {
         const opening = qrPanel.hidden;

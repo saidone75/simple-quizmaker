@@ -20,6 +20,7 @@ package org.saidone.quizmaker.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.entity.Teacher;
 import org.saidone.quizmaker.repository.QuizRepository;
 import org.saidone.quizmaker.repository.QuizSubmissionRepository;
@@ -46,17 +47,17 @@ public class TeacherLifecycleService {
     @PreAuthorize("@teacherAuthorizationPolicy.isAdmin(#actingTeacher)")
     public void deleteTeacherCompletely(UUID targetTeacherId, Teacher actingTeacher) {
         if (targetTeacherId == null) {
-            throw new IllegalArgumentException("Insegnante non valido");
+            throw new IllegalArgumentException(Messages.text("backend.insegnante.non.valido"));
         }
         if (actingTeacher.getId().equals(targetTeacherId)) {
-            throw new IllegalArgumentException("Non puoi eliminare l'utente attualmente loggato");
+            throw new IllegalArgumentException(Messages.text("backend.non.puoi.eliminare.l.utente.attualmente.loggato"));
         }
         if (teacherRepository.countByIdNot(targetTeacherId) == 0) {
-            throw new IllegalArgumentException("Impossibile eliminare l'ultimo insegnante");
+            throw new IllegalArgumentException(Messages.text("backend.impossibile.eliminare.l.ultimo.insegnante"));
         }
 
         val targetTeacher = teacherRepository.findById(targetTeacherId)
-                .orElseThrow(() -> new IllegalArgumentException("Insegnante non trovato"));
+                .orElseThrow(() -> new IllegalArgumentException(Messages.text("backend.insegnante.non.trovato")));
 
         quizSubmissionRepository.deleteAllByStudentTeacherOrQuizTeacher(targetTeacher, targetTeacher);
         studentQuizAttemptRepository.deleteAllByStudentTeacher(targetTeacher);

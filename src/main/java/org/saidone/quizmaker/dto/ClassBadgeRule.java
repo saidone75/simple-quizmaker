@@ -1,5 +1,6 @@
 package org.saidone.quizmaker.dto;
 
+import org.saidone.quizmaker.i18n.Messages;
 import lombok.val;
 import java.io.Serializable;
 import java.util.HashSet;
@@ -19,10 +20,10 @@ public record ClassBadgeRule(String id, boolean enabled, int target) implements 
         if (rules == null) return defaults();
         val known = defaults().stream().map(ClassBadgeRule::id).toList();
         val seen = new HashSet<String>();
-        if (rules.size() != known.size()) throw new IllegalArgumentException("Configura tutti e cinque i badge della classe.");
+        if (rules.size() != known.size()) throw new IllegalArgumentException(Messages.text("backend.configura.tutti.e.cinque.i.badge.della.classe"));
         for (val rule : rules) {
             if (rule == null || !known.contains(rule.id()) || !seen.add(rule.id()) || rule.target() < 1 || rule.target() > 10000)
-                throw new IllegalArgumentException("Ogni badge richiede una soglia tra 1 e 10000 e un identificativo valido.");
+                throw new IllegalArgumentException(Messages.text("backend.ogni.badge.richiede.una.soglia.tra.1.e"));
         }
         return List.copyOf(rules);
     }

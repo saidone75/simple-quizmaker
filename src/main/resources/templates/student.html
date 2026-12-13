@@ -17,23 +17,25 @@
   -->
 
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" th:lang="${interfaceLanguage}" th:dir="${interfaceDirection}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alice's Simple Quiz Maker 🦕</title>
+    <title th:text="#{ui.alice.s.simple.quiz.maker.2}">Alice's Simple Quiz Maker 🦕</title>
     <link rel="stylesheet" th:href="@{/css/main.css}">
+    <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
+<nav th:replace="~{fragments/i18n :: languages}"></nav>
 
 <div class="topbar" th:fragment="playerTopbar" style="position:sticky;top:0;z-index:10;">
-    <span class="topbar-title" th:text="${publicQuiz == null ? '🎒 Area Studente' : '🎒 Quiz anonimo'}">🎒 Area Studente</span>
+    <span class="topbar-title" th:text="${(publicQuiz == null ? #messages.msg('ui.area.studente') : #messages.msg('ui.quiz.anonimo'))}">🎒 Area Studente</span>
     <div class="topbar-actions" th:if="${publicQuiz == null}">
-        <a th:if="${publicQuiz == null}" th:href="@{/student/badges}" class="topbar-back">🏅 I miei badge</a>
+        <a th:if="${publicQuiz == null}" th:href="@{/student/badges}" class="topbar-back"><th:block th:text="#{ui.i.miei.badge.2}">🏅 I miei badge</th:block></a>
         <span class="topbar-badge" th:text="${studentName}">Studente</span>
         <form th:if="${publicQuiz == null}" th:action="@{/student/logout}" method="post" class="topbar-inline-form">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-            <button type="submit" class="topbar-back">Esci</button>
+            <button type="submit" class="topbar-back"><th:block th:text="#{ui.esci}">Esci</th:block></button>
         </form>
     </div>
 </div>
@@ -42,8 +44,8 @@
     <div class="student-inner">
         <div class="error-emoji">🎒</div>
         <p style="font-size:24px;font-weight:800;margin:0 0 8px 0;" th:text="'Ciao ' + ${studentName} + '!'">Ciao Studente!</p>
-        <h2>Scegli un quiz!</h2>
-        <p>Puoi rivedere i quiz completati e le tue risposte. Per rifarli, chiedi alla maestra di sbloccarli.</p>
+        <h2><th:block th:text="#{ui.scegli.un.quiz}">Scegli un quiz!</th:block></h2>
+        <p><th:block th:text="#{ui.puoi.rivedere.i.quiz.completati.e.le}">Puoi rivedere i quiz completati e le tue risposte. Per rifarli, chiedi alla maestra di sbloccarli.</th:block></p>
 
         <div class="quiz-picker" th:if="${!quizzes.isEmpty()}">
             <div class="quiz-pick-item"
@@ -54,15 +56,15 @@
                 >
                 <span class="quiz-pick-icon" th:text="${quiz.emoji}">🦕</span>
                 <span>
-                    <span class="quiz-pick-name" th:text="${quiz.title}">Titolo</span>
+                    <span class="quiz-pick-name" th:text="${quiz.title}"><th:block th:text="#{ui.label.title}">Titolo</th:block></span>
                     <span class="quiz-pick-count" th:text="${quiz.questionsCount} + ' domande'">domande</span>
-                    <span class="status-pill" data-obsolete-label th:if="${obsoleteQuizIds.contains(quiz.id)}">Versione precedente</span>
+                    <span class="status-pill" data-obsolete-label th:if="${obsoleteQuizIds.contains(quiz.id)}"><th:block th:text="#{ui.versione.precedente}">Versione precedente</th:block></span>
                 </span>
             </div>
         </div>
 
         <div class="no-quizzes" th:if="${quizzes.isEmpty()}">
-            Nessun quiz disponibile.<br>Chiedi alla maestra di crearne uno!
+            <th:block th:text="#{ui.nessun.quiz.disponibile}">Nessun quiz disponibile.</th:block><br><th:block th:text="#{ui.chiedi.alla.maestra.di.crearne.uno}">Chiedi alla maestra di crearne uno!</th:block>
         </div>
     </div>
 </div>
@@ -75,7 +77,7 @@
         </div>
         <div class="quiz-progress">
             <div class="quiz-progress-label">
-                <span id="play-progress-text">Domanda 1 di ?</span>
+                <span id="play-progress-text"><th:block th:text="#{ui.domanda.1.di}">Domanda 1 di ?</th:block></span>
                 <span id="play-pct">0%</span>
             </div>
             <div class="quiz-progress-bg">
@@ -90,16 +92,16 @@
     <div class="result-card">
         <div id="result-confetti" class="result-confetti" aria-hidden="true"></div>
         <span class="result-emoji" id="res-emoji">🏆</span>
-        <p class="result-title" id="res-title">Perfetto!</p>
-        <p class="result-subtitle" id="res-sub">Hai risposto a tutte le domande</p>
+        <p class="result-title" id="res-title"><th:block th:text="#{ui.perfetto}">Perfetto!</th:block></p>
+        <p class="result-subtitle" id="res-sub"><th:block th:text="#{ui.hai.risposto.a.tutte.le.domande}">Hai risposto a tutte le domande</th:block></p>
         <p class="result-score" id="res-score">10<span> / 10</span></p>
         <span class="result-stars" id="res-stars">⭐⭐⭐⭐⭐</span>
         <div class="result-pills" id="res-pills"></div>
         <div id="res-badges" class="result-badges" aria-live="polite" hidden></div>
         <div class="result-btns">
-            <a th:if="${publicQuiz == null}" th:href="@{/student/badges}" class="btn-retry btn-retry-home">🏅 Guarda i miei badge</a>
-            <button th:if="${publicQuiz != null}" type="button" class="btn-retry btn-retry-home" id="public-replay-btn">🔄 Gioca ancora</button>
-            <button th:if="${publicQuiz == null}" type="button" class="btn-retry btn-retry-home" id="student-back-home-btn">🎒 Torna ai quiz</button>
+            <a th:if="${publicQuiz == null}" th:href="@{/student/badges}" class="btn-retry btn-retry-home"><th:block th:text="#{ui.guarda.i.miei.badge}">🏅 Guarda i miei badge</th:block></a>
+            <button th:if="${publicQuiz != null}" type="button" class="btn-retry btn-retry-home" id="public-replay-btn"><th:block th:text="#{ui.gioca.ancora}">🔄 Gioca ancora</th:block></button>
+            <button th:if="${publicQuiz == null}" type="button" class="btn-retry btn-retry-home" id="student-back-home-btn"><th:block th:text="#{ui.torna.ai.quiz.2}">🎒 Torna ai quiz</th:block></button>
         </div>
     </div>
 </div>
@@ -107,18 +109,18 @@
 
 <div id="student-alert" th:fragment="studentAlert" class="student-alert" role="alert" aria-live="polite" hidden>
     <div>
-        <p class="student-alert-title">Quiz già completato</p>
-        <p class="student-alert-text">Hai già finito questo quiz. Chiedi alla maestra di sbloccarlo.</p>
+        <p class="student-alert-title"><th:block th:text="#{ui.quiz.gia.completato}">Quiz già completato</th:block></p>
+        <p class="student-alert-text"><th:block th:text="#{ui.hai.gia.finito.questo.quiz.chiedi.alla}">Hai già finito questo quiz. Chiedi alla maestra di sbloccarlo.</th:block></p>
     </div>
 </div>
 
 <div id="student-exit-modal" class="modal-overlay" style="display:none" aria-hidden="true">
     <div class="modal-box student-exit-modal-box">
-        <p class="modal-title">Vuoi uscire dal sito?</p>
-        <p class="modal-sub">Le modifiche apportate potrebbero non essere salvate.</p>
+        <p class="modal-title"><th:block th:text="#{ui.vuoi.uscire.dal.sito}">Vuoi uscire dal sito?</th:block></p>
+        <p class="modal-sub"><th:block th:text="#{ui.le.modifiche.apportate.potrebbero.non.essere.salvate}">Le modifiche apportate potrebbero non essere salvate.</th:block></p>
         <div class="modal-btns student-exit-modal-btns">
-            <button class="btn-modal btn-modal-student-exit" id="student-exit-confirm-btn" type="button">Esci</button>
-            <button class="btn-modal btn-modal-student-cancel" id="student-exit-cancel-btn" type="button">Annulla</button>
+            <button class="btn-modal btn-modal-student-exit" id="student-exit-confirm-btn" type="button"><th:block th:text="#{ui.esci}">Esci</th:block></button>
+            <button class="btn-modal btn-modal-student-cancel" id="student-exit-cancel-btn" type="button"><th:block th:text="#{ui.annulla}">Annulla</th:block></button>
         </div>
     </div>
 </div>
@@ -130,8 +132,8 @@
      hidden></div>
 <script th:src="@{/js/game-sounds.js}"></script>
 <script th:src="@{/js/quiz-celebration.js}"></script>
-<script th:src="@{/js/main.js}"></script>
-<script th:src="@{/js/quiz-player.js(v=public-completion-1)}"></script>
+<script th:src="@{/js/main.js(v=i18n-1)}"></script>
+<script th:src="@{/js/quiz-player.js(v=i18n-1)}"></script>
 <script th:src="@{/js/student-page.js}"></script>
 </body>
 </html>

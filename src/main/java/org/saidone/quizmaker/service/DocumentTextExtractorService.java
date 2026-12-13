@@ -20,6 +20,7 @@ package org.saidone.quizmaker.service;
 
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.apache.pdfbox.text.TextPosition;
@@ -92,7 +93,7 @@ public class DocumentTextExtractorService {
             }
         } catch (IOException e) {
             log.error("Errore durante l'estrazione del testo da: {}", filename, e);
-            throw new IllegalArgumentException("Impossibile leggere il file. Usa un PDF, DOCX o testo semplice.", e);
+            throw new IllegalArgumentException(Messages.text("backend.impossibile.leggere.il.file.usa.un.pdf.docx"), e);
         }
     }
 
@@ -129,7 +130,7 @@ public class DocumentTextExtractorService {
         val output = new LimitedTextWriter(limit);
         val remainingBytes = new long[]{Math.max(1, maxDocxXmlBytes)};
         try (val zip = new ZipFile(file.toFile())) {
-            if (zip.getEntry("word/document.xml") == null) throw new IOException("Documento DOCX non valido");
+            if (zip.getEntry("word/document.xml") == null) throw new IOException(Messages.text("backend.documento.docx.non.valido"));
             val entries = zip.stream().filter(entry -> entry.getName().matches(
                     "word/(document|header[0-9]*|footer[0-9]*|footnotes|endnotes)\\.xml")).toList();
             val parser = createDocxParser(output);
@@ -139,9 +140,9 @@ public class DocumentTextExtractorService {
                 }
             }
         } catch (SAXException e) {
-            if (!(e.getCause() instanceof TextLimitReachedException)) throw new IOException("XML DOCX non valido", e);
+            if (!(e.getCause() instanceof TextLimitReachedException)) throw new IOException(Messages.text("backend.xml.docx.non.valido"), e);
         } catch (ParserConfigurationException e) {
-            throw new IOException("Parser DOCX non disponibile", e);
+            throw new IOException(Messages.text("backend.parser.docx.non.disponibile"), e);
         }
         return output.toString();
     }
@@ -217,7 +218,7 @@ public class DocumentTextExtractorService {
             val count = super.read(bytes, offset, readLength);
             if (count > 0) {
                 remainingBytes[0] -= count;
-                if (remainingBytes[0] < 0) throw new IOException("Limite XML DOCX decompresso superato");
+                if (remainingBytes[0] < 0) throw new IOException(Messages.text("backend.limite.xml.docx.decompresso.superato"));
             }
             return count;
         }
@@ -225,7 +226,7 @@ public class DocumentTextExtractorService {
         @Override
         public int read() throws IOException {
             val value = super.read();
-            if (value >= 0 && --remainingBytes[0] < 0) throw new IOException("Limite XML DOCX decompresso superato");
+            if (value >= 0 && --remainingBytes[0] < 0) throw new IOException(Messages.text("backend.limite.xml.docx.decompresso.superato"));
             return value;
         }
     }

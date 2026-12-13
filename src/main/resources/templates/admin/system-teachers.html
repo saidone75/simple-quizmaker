@@ -17,20 +17,22 @@
   -->
 
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:lang="${interfaceLanguage}" th:dir="${interfaceDirection}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="quizmaker-theme-preference" th:content="${teacherThemePreference}">
-    <title>System / Insegnanti — Alice's Simple Quiz Maker</title>
+    <title th:text="#{ui.system.insegnanti.alice.s.simple.quiz.maker}">System / Insegnanti — Alice's Simple Quiz Maker</title>
     <script th:src="@{/js/theme-init.js}"></script>
     <link rel="stylesheet" th:href="@{/css/main.css}">
+    <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
+<nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div class="screen active">
     <div class="topbar">
-        <span class="topbar-title">👩‍🏫 Gestione insegnanti</span>
-        <a th:href="@{/teacher/system}" class="topbar-back">← System</a>
+        <span class="topbar-title"><th:block th:text="#{ui.gestione.insegnanti}">👩‍🏫 Gestione insegnanti</th:block></span>
+        <a th:href="@{/teacher/system}" class="topbar-back"><th:block th:text="#{ui.system}">← System</th:block></a>
         <span class="topbar-badge" sec:authentication="name">admin</span>
         <form th:action="@{/teacher/logout}" method="post" class="topbar-inline-form">
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
@@ -46,7 +48,7 @@
             1 richieste approvate con successo.
         </div>
 
-        <div class="section-label">Insegnanti registrati (<span th:text="${teachers.size()}">0</span>)</div>
+        <div class="section-label"><th:block th:text="#{ui.insegnanti.registrati}">Insegnanti registrati (</th:block><span th:text="${teachers.size()}">0</span>)</div>
 
         <div class="manage-list" th:if="${!teachers.isEmpty()}">
             <div class="manage-card"
@@ -60,10 +62,10 @@
                             <input type="hidden" name="enabled" th:value="${teacher.enabled}"/>
                             <label class="teacher-enabled-toggle-label"
                                    th:for="${'teacher-enabled-' + teacher.id}"
-                                   th:aria-label="${teacher.id == currentTeacherId ? 'Stato login insegnante (account corrente)' : ('Stato login insegnante per ' + teacher.username)}"
-                                   th:title="${teacher.id == currentTeacherId ? 'Non puoi disabilitare il tuo account' : (teacher.enabled ? 'Disabilita login insegnante' : 'Abilita login insegnante')}">
+                                   th:aria-label="${(teacher.id == currentTeacherId ? #messages.msg('ui.stato.login.insegnante.account.corrente') : (#messages.msg('ui.stato.login.insegnante.per') + teacher.username))}"
+                                   th:title="${(teacher.id == currentTeacherId ? #messages.msg('ui.non.puoi.disabilitare.il.tuo.account') : (teacher.enabled ? #messages.msg('ui.disabilita.login.insegnante') : #messages.msg('ui.abilita.login.insegnante')))}">
                                 <span class="visually-hidden"
-                                      th:text="${teacher.id == currentTeacherId ? 'Stato login account corrente' : ('Stato login insegnante ' + teacher.username)}">Stato login insegnante</span>
+                                      th:text="${(teacher.id == currentTeacherId ? #messages.msg('ui.stato.login.account.corrente') : (#messages.msg('ui.stato.login.insegnante') + teacher.username))}">Stato login insegnante</span>
                                 <input type="checkbox"
                                        th:id="${'teacher-enabled-' + teacher.id}"
                                        th:checked="${teacher.enabled}"
@@ -71,12 +73,12 @@
                             </label>
                         </form>
                         <span th:text="${teacher.username}">username</span>
-                        <span th:if="${teacher.id == currentTeacherId}" style="font-size:12px;color:var(--blue-text);margin-left:6px;">(tu)</span>
+                        <span th:if="${teacher.id == currentTeacherId}" style="font-size:12px;color:var(--blue-text);margin-left:6px;"><th:block th:text="#{ui.tu}">(tu)</th:block></span>
                     </div>
                     <div class="manage-card-meta">
-                        Ruolo: <strong th:text="${teacher.admin ? 'Admin' : 'Teacher'}">Teacher</strong> · Registrato il
-                        <span th:text="${#temporals.format(teacher.createdAt, 'dd/MM/yyyy')}">01/01/2026</span> ·
-                        Login: <strong th:text="${teacher.enabled ? 'Abilitato' : 'Disabilitato'}">Abilitato</strong>
+                        Ruolo: <strong th:text="${teacher.admin ? 'Admin' : 'Teacher'}">Teacher</strong> <th:block th:text="#{ui.registrato.il}">· Registrato il</th:block>
+                        <span th:text="${#temporals.format(teacher.createdAt, 'dd/MM/yyyy')}">01/01/2026</span> <th:block th:text="#{ui.login}">·
+                        Login:</th:block> <strong th:text="${(teacher.enabled ? #messages.msg('ui.abilitato') : #messages.msg('ui.disabilitato'))}">Abilitato</strong>
                     </div>
                 </div>
                 <div class="manage-card-actions teacher-manage-actions">
@@ -85,7 +87,7 @@
                         <input type="hidden" name="aiEnabled" th:value="${teacher.aiEnabled}"/>
                         <label class="teacher-ai-toggle-label">
                             <input type="checkbox" th:checked="${teacher.aiEnabled}">
-                            AI attiva
+                            <th:block th:text="#{ui.ai.attiva}">AI attiva</th:block>
                         </label>
                     </form>
 
@@ -94,8 +96,8 @@
                         <input type="hidden" name="admin" th:value="${teacher.admin ? 'false' : 'true'}"/>
                         <button type="submit"
                                 class="btn-teacher-action"
-                                th:title="${teacher.admin ? 'Rimuovi ruolo admin' : 'Assegna ruolo admin'}"
-                                th:text="${teacher.admin ? '⬇️ Admin' : '⬆️ Rendi admin'}"
+                                th:title="${(teacher.admin ? #messages.msg('ui.rimuovi.ruolo.admin') : #messages.msg('ui.assegna.ruolo.admin'))}"
+                                th:text="${(teacher.admin ? #messages.msg('ui.admin') : #messages.msg('ui.rendi.admin'))}"
                                 th:disabled="${teacher.id == currentTeacherId}">
                             ⬆️ Rendi admin
                         </button>
@@ -103,7 +105,7 @@
 
                     <form th:action="@{/teacher/system/teachers/{id}/reset-password(id=${teacher.id})}" method="post" class="topbar-inline-form">
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                        <button type="submit" class="btn-teacher-action" title="Resetta password a changeme">🔁 Reset password</button>
+                        <button type="submit" class="btn-teacher-action" title="Resetta password a changeme" th:title="#{ui.resetta.password.a.changeme}"><th:block th:text="#{ui.reset.password}">🔁 Reset password</th:block></button>
                     </form>
 
                     <form th:action="@{/teacher/system/teachers/{id}/delete(id=${teacher.id})}" method="post"
@@ -111,7 +113,7 @@
                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
                         <button type="button" class="btn-teacher-action btn-teacher-action-danger delete-teacher-btn"
                                 th:disabled="${teacher.id == currentTeacherId}"
-                                th:title="${teacher.id == currentTeacherId ? 'Non puoi cancellare utente corrente' : 'Elimina insegnante e tutti i dati associati'}">🗑️ Elimina</button>
+                                th:title="${(teacher.id == currentTeacherId ? #messages.msg('ui.non.puoi.cancellare.utente.corrente') : #messages.msg('ui.elimina.insegnante.e.tutti.i.dati.associati'))}"><th:block th:text="#{ui.elimina}">🗑️ Elimina</th:block></button>
                     </form>
                 </div>
             </div>
@@ -119,19 +121,19 @@
 
         <div class="manage-empty" th:if="${teachers.isEmpty()}">
             <span>📭</span>
-            Nessun insegnante registrato.
+            <th:block th:text="#{ui.nessun.insegnante.registrato}">Nessun insegnante registrato.</th:block>
         </div>
 
         <details class="archived-quizzes-accordion" th:if="${!pendingTeachers.isEmpty()}">
             <summary>
-                <span>⏳ Richieste in attesa di approvazione (<span th:text="${pendingTeachers.size()}">0</span>)</span>
+                <span><th:block th:text="#{ui.richieste.in.attesa.di.approvazione}">⏳ Richieste in attesa di approvazione (</th:block><span th:text="${pendingTeachers.size()}">0</span>)</span>
                 <span class="archived-accordion-icon">▾</span>
             </summary>
 
             <div style="margin-bottom:10px;">
                 <form th:action="@{/teacher/system/teachers/approve-all}" method="post" class="topbar-inline-form">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                    <button type="submit" class="btn-teacher-action" title="Approva tutte le richieste in attesa">✅ Approva tutte</button>
+                    <button type="submit" class="btn-teacher-action" title="Approva tutte le richieste in attesa" th:title="#{ui.approva.tutte.le.richieste.in.attesa}"><th:block th:text="#{ui.approva.tutte}">✅ Approva tutte</th:block></button>
                 </form>
             </div>
 
@@ -143,15 +145,15 @@
                             <span th:text="${teacher.username}">username</span>
                         </div>
                         <div class="manage-card-meta">
-                            Registrazione inviata il
-                            <span th:text="${#temporals.format(teacher.createdAt, 'dd/MM/yyyy')}">01/01/2026</span> ·
-                            Stato: <strong>In attesa</strong>
+                            <th:block th:text="#{ui.registrazione.inviata.il}">Registrazione inviata il</th:block>
+                            <span th:text="${#temporals.format(teacher.createdAt, 'dd/MM/yyyy')}">01/01/2026</span> <th:block th:text="#{ui.stato}">·
+                            Stato:</th:block> <strong><th:block th:text="#{ui.in.attesa}">In attesa</th:block></strong>
                         </div>
                     </div>
                     <div class="manage-card-actions teacher-manage-actions">
                         <form th:action="@{/teacher/system/teachers/{id}/approve(id=${teacher.id})}" method="post" class="topbar-inline-form">
                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
-                            <button type="submit" class="btn-teacher-action" title="Approva richiesta e attiva account">✅ Approva</button>
+                            <button type="submit" class="btn-teacher-action" title="Approva richiesta e attiva account" th:title="#{ui.approva.richiesta.e.attiva.account}"><th:block th:text="#{ui.approva}">✅ Approva</th:block></button>
                         </form>
                     </div>
                 </div>
@@ -162,16 +164,16 @@
 <div id="delete-teacher-modal" class="modal-overlay" style="display:none">
     <div class="modal-box">
         <span class="modal-emoji">🗑️</span>
-        <p class="modal-title">Eliminare l'insegnante?</p>
+        <p class="modal-title"><th:block th:text="#{ui.eliminare.l.insegnante}">Eliminare l'insegnante?</th:block></p>
         <p class="modal-sub" id="delete-teacher-modal-sub"></p>
         <div class="modal-btns">
-            <button class="btn-modal btn-modal-cancel" id="delete-teacher-cancel-btn">Annulla</button>
-            <button class="btn-modal btn-modal-confirm" id="delete-teacher-confirm-btn">Elimina</button>
+            <button class="btn-modal btn-modal-cancel" id="delete-teacher-cancel-btn"><th:block th:text="#{ui.annulla}">Annulla</th:block></button>
+            <button class="btn-modal btn-modal-confirm" id="delete-teacher-confirm-btn"><th:block th:text="#{ui.elimina.2}">Elimina</th:block></button>
         </div>
     </div>
 </div>
-<script th:src="@{/js/main.js}"></script>
-<script th:src="@{/js/teacher-system.js}"></script>
+<script th:src="@{/js/main.js(v=i18n-1)}"></script>
+<script th:src="@{/js/teacher-system.js(v=i18n-1)}"></script>
 
 </body>
 </html>

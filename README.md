@@ -233,6 +233,8 @@ Quando aggiorni lo schema del database, avvia con `LIQUIBASE_ENABLED=true`
 
 ## 🌐 Funzionalità web e API
 
+L’interfaccia è disponibile in italiano e inglese. La lingua segue il browser e si può cambiare con i link Italiano/English o `?lang=it|en`; la scelta è conservata in un cookie. I contenuti dei quiz non vengono tradotti.
+
 ### Pagine web principali
 
 | URL                                     | Accesso                       | Descrizione                                    |

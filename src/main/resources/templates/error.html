@@ -17,33 +17,35 @@
   -->
 
 <!DOCTYPE html>
-<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<html lang="it" xmlns:th="http://www.thymeleaf.org" th:lang="${interfaceLanguage}" th:dir="${interfaceDirection}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Errore — Alice's Simple Quiz Maker</title>
+    <title th:text="#{ui.errore.alice.s.simple.quiz.maker}">Errore — Alice's Simple Quiz Maker</title>
     <link rel="stylesheet" th:href="@{/css/main.css}">
+    <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
+<nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div class="login-screen">
     <div class="login-card error-card">
         <div class="error-emoji" aria-hidden="true"
              th:text="${status == 404 ? '🦊' : status == 403 ? '🦉' : status >= 500 ? '🐲' : status >= 400 ? '🐛' : '🐞'}">🐞</div>
-        <h1 class="login-title">Oops, qualcosa è andato storto</h1>
-        <p class="login-sub">Non siamo riusciti a completare la richiesta.</p>
+        <h1 class="login-title"><th:block th:text="#{ui.oops.qualcosa.e.andato.storto}">Oops, qualcosa è andato storto</th:block></h1>
+        <p class="login-sub"><th:block th:text="#{ui.non.siamo.riusciti.a.completare.la.richiesta}">Non siamo riusciti a completare la richiesta.</th:block></p>
 
         <div class="alert alert-error error-status">
-            <strong>Codice errore:</strong>
+            <strong><th:block th:text="#{ui.codice.errore}">Codice errore:</th:block></strong>
             <span th:text="${status}">500</span>
         </div>
 
         <p class="error-main-message">
-            Si è verificato un errore. Se il problema persiste, contatta il cappellaio indicando il codice.
+            <th:block th:text="#{ui.si.e.verificato.un.errore.se.il}">Si è verificato un errore. Se il problema persiste, contatta il cappellaio indicando il codice.</th:block>
         </p>
 
         <div class="error-actions">
-            <a class="topbar-back" th:href="${homeUrl}">← Torna alla home</a>
-            <a class="topbar-back" href="javascript:history.back()">↶ Torna indietro</a>
+            <a class="topbar-back" th:href="${homeUrl}"><th:block th:text="#{ui.torna.alla.home}">← Torna alla home</th:block></a>
+            <a class="topbar-back" href="javascript:history.back()"><th:block th:text="#{ui.torna.indietro}">↶ Torna indietro</th:block></a>
         </div>
     </div>
 </div>

@@ -21,6 +21,7 @@ package org.saidone.quizmaker.service;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.dto.QuizSubmissionDto;
 import org.saidone.quizmaker.entity.Quiz;
 import org.saidone.quizmaker.entity.QuizSubmission;
@@ -67,9 +68,9 @@ public class QuizSubmissionService {
     @Transactional(readOnly = true)
     public QuizSubmissionDto.Review review(UUID quizId, Student student) {
         val quiz = quizRepository.findByIdAndTeacherAndPublishedTrueAndArchivedFalse(quizId, student.getTeacher())
-                .orElseThrow(() -> new EntityNotFoundException("Quiz non trovato"));
+                .orElseThrow(() -> new EntityNotFoundException(Messages.text("backend.quiz.non.trovato")));
         val submission = quizSubmissionRepository.findByStudentIdAndQuizId(student.getId(), quizId)
-                .orElseThrow(() -> new EntityNotFoundException("Quiz non ancora completato"));
+                .orElseThrow(() -> new EntityNotFoundException(Messages.text("backend.quiz.non.ancora.completato")));
         val obsolete = submission.getVersion() < quiz.getVersion();
         return new QuizSubmissionDto.Review(obsolete ? List.of() : submission.getAnswers(), submission.getScore(),
                 submission.getTotalQuestions(), submission.getVersion(), quiz.getVersion(), obsolete, submission.getSubmittedAt());
@@ -78,11 +79,11 @@ public class QuizSubmissionService {
     @Transactional
     public QuizSubmissionDto.Response submit(UUID quizId, Student student, List<Integer> answers) {
         val quiz = quizRepository.findByIdAndTeacherAndPublishedTrueAndArchivedFalse(quizId, student.getTeacher())
-                .orElseThrow(() -> new EntityNotFoundException(String.format("Quiz non trovato: %s", quizId)));
+                .orElseThrow(() -> new EntityNotFoundException(String.format(Messages.text("backend.quiz.non.trovato.s"), quizId)));
 
         val existingSubmission = quizSubmissionRepository.findByStudentIdAndQuizId(student.getId(), quizId);
         if (existingSubmission.isPresent() && !Boolean.TRUE.equals(existingSubmission.get().getUnlocked())) {
-            throw new IllegalStateException("Quiz già completato. La maestra deve sbloccarlo.");
+            throw new IllegalStateException(Messages.text("backend.quiz.gia.completato.la.maestra.deve.sbloccarlo"));
         }
 
         int score = calculateScore(quiz, answers);
@@ -130,7 +131,7 @@ public class QuizSubmissionService {
     @PreAuthorize("@teacherAuthorizationPolicy.canManageQuiz(#quizId, #teacher)")
     public void unlockQuizForStudent(UUID studentId, UUID quizId, Teacher teacher) {
         val submission = quizSubmissionRepository.findByStudentIdAndQuizIdAndStudentTeacherAndQuizTeacher(studentId, quizId, teacher, teacher)
-                .orElseThrow(() -> new EntityNotFoundException("Consegna non trovata per studente/quiz"));
+                .orElseThrow(() -> new EntityNotFoundException(Messages.text("backend.consegna.non.trovata.per.studente.quiz")));
         submission.setUnlocked(true);
         quizSubmissionRepository.save(submission);
     }

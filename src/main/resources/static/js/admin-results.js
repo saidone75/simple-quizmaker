@@ -18,39 +18,39 @@
 
 (function () {
     const unlockSubmission = async (studentId, quizId) => {
-        showLoading('Sblocco in corso...');
+        showLoading(QuizI18n.t('js.sblocco.in.corso'));
         try {
             const res = await apiFetch('/api/quizzes/' + quizId + '/unlock/' + studentId, {
                 method: 'POST'
             });
             if (!res.ok) {
-                throw new Error('Errore server');
+                throw new Error(QuizI18n.t('js.errore.server'));
             }
             hideLoading();
-            showToast('Quiz sbloccato per lo studente');
+            showToast(QuizI18n.t('js.quiz.sbloccato.per.lo.studente'));
             setTimeout(() => location.reload(), 700);
         } catch (e) {
             hideLoading();
-            alert('Errore: ' + e.message);
+            alert(QuizI18n.t('js.error.prefix') + e.message);
         }
     };
 
     const unlockAllForQuiz = async (quizId) => {
-        showLoading('Sblocco quiz per tutti in corso...');
+        showLoading(QuizI18n.t('js.sblocco.quiz.per.tutti.in.corso'));
         try {
             const res = await apiFetch('/api/quizzes/' + quizId + '/unlock-all', {
                 method: 'POST'
             });
             if (!res.ok) {
-                throw new Error('Errore server');
+                throw new Error(QuizI18n.t('js.errore.server'));
             }
             const unlockedCount = await res.json();
             hideLoading();
-            showToast('Sbloccati ' + unlockedCount + ' studenti');
+            showToast(QuizI18n.t('js.unlocked.prefix') + unlockedCount + QuizI18n.t('js.students.suffix'));
             setTimeout(() => location.reload(), 700);
         } catch (e) {
             hideLoading();
-            alert('Errore: ' + e.message);
+            alert(QuizI18n.t('js.error.prefix') + e.message);
         }
     };
 

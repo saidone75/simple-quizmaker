@@ -20,6 +20,7 @@ package org.saidone.quizmaker.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.config.RequestFingerprint;
 import org.saidone.quizmaker.service.BruteForceProtectionService;
 import org.saidone.quizmaker.service.TeacherAuthenticationService;
@@ -62,21 +63,21 @@ public class TeacherAuthWebController {
                                   HttpServletRequest request,
                                   Model model) {
         if (!bruteForceProtectionService.consumeRegisterAttempt(RequestFingerprint.clientIp(request))) {
-            model.addAttribute("registerError", "Troppi tentativi ravvicinati. Riprova tra qualche minuto.");
+            model.addAttribute("registerError", Messages.text("backend.troppi.tentativi.ravvicinati.riprova.tra.qualche.minuto"));
             model.addAttribute("username", username);
             populateTurnstileModel(model);
             return "admin/register";
         }
 
         if (!turnstileCaptchaService.verifyToken(turnstileToken, RequestFingerprint.clientIp(request))) {
-            model.addAttribute("registerError", "Verifica CAPTCHA non riuscita. Riprova.");
+            model.addAttribute("registerError", Messages.text("backend.verifica.captcha.non.riuscita.riprova"));
             model.addAttribute("username", username);
             populateTurnstileModel(model);
             return "admin/register";
         }
 
         if (!password.equals(confirmPassword)) {
-            model.addAttribute("registerError", "Le password non coincidono.");
+            model.addAttribute("registerError", Messages.text("backend.le.password.non.coincidono"));
             model.addAttribute("username", username);
             populateTurnstileModel(model);
             return "admin/register";

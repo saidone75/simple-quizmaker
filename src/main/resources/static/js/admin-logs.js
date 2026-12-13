@@ -32,25 +32,25 @@
             });
 
             if (!response.ok) {
-                statusLabel.textContent = 'Errore caricamento log (' + response.status + ')';
+                statusLabel.textContent = QuizI18n.t('js.errore.caricamento.log') + response.status + ')';
                 return;
             }
 
             const payload = await response.json();
-            pathLabel.textContent = 'Percorso log: ' + (payload.path || '-');
+            pathLabel.textContent = QuizI18n.t('js.percorso.log') + (payload.path || '-');
 
             if (payload.warning) {
                 statusLabel.textContent = payload.warning;
             } else if (refreshPaused) {
-                statusLabel.textContent = 'Refresh in pausa';
+                statusLabel.textContent = QuizI18n.t('js.refresh.in.pausa');
             } else {
-                statusLabel.textContent = 'Aggiornato: ' + new Date().toLocaleTimeString('it-IT');
+                statusLabel.textContent = QuizI18n.t('js.updated.prefix') + new Date().toLocaleTimeString(document.documentElement.lang);
             }
 
-            logContainer.textContent = (payload.lines || []).join('\n') || 'Nessuna riga disponibile.';
+            logContainer.textContent = (payload.lines || []).join('\n') || QuizI18n.t('js.nessuna.riga.disponibile');
             logContainer.scrollTop = logContainer.scrollHeight;
         } catch (error) {
-            statusLabel.textContent = 'Errore rete durante il caricamento dei log';
+            statusLabel.textContent = QuizI18n.t('js.errore.rete.durante.il.caricamento.dei.log');
         }
     };
 
@@ -61,10 +61,10 @@
                 clearInterval(refreshIntervalId);
                 refreshIntervalId = null;
             }
-            toggleRefreshBtn.textContent = '▶️ Riprendi refresh';
-            statusLabel.textContent = 'Refresh in pausa';
+            toggleRefreshBtn.textContent = QuizI18n.t('js.riprendi.refresh');
+            statusLabel.textContent = QuizI18n.t('js.refresh.in.pausa');
         } else {
-            toggleRefreshBtn.textContent = '⏸️ Stop refresh';
+            toggleRefreshBtn.textContent = QuizI18n.t('ui.stop.refresh');
             loadLogs();
             refreshIntervalId = setInterval(loadLogs, 2000);
         }
@@ -73,12 +73,12 @@
     const copyLogsToClipboard = async () => {
         try {
             await navigator.clipboard.writeText(logContainer.textContent || '');
-            copyLogsBtn.textContent = '✅ Copiato!';
+            copyLogsBtn.textContent = QuizI18n.t('js.copiato');
             setTimeout(() => {
-                copyLogsBtn.textContent = '📋 Copia log';
+                copyLogsBtn.textContent = QuizI18n.t('ui.copia.log');
             }, 1400);
         } catch (error) {
-            statusLabel.textContent = 'Clipboard non disponibile nel browser';
+            statusLabel.textContent = QuizI18n.t('js.clipboard.non.disponibile.nel.browser');
         }
     };
 

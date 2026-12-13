@@ -21,6 +21,7 @@ package org.saidone.quizmaker.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import org.saidone.quizmaker.i18n.Messages;
 import org.saidone.quizmaker.dto.QuizDto;
 import org.saidone.quizmaker.dto.QuizGenerationRequestDto;
 import org.saidone.quizmaker.dto.QuestionImageUploadDto;
@@ -122,7 +123,7 @@ public class QuizApiController {
     public ResponseEntity<QuestionImageUploadDto> uploadQuestionImage(@RequestParam("file") MultipartFile file) {
         val teacher = teacherAuthenticationService.getCurrentTeacher();
         if (!teacher.isImageUploadEnabled()) {
-            throw new IllegalStateException("Caricamento immagini disabilitato nel profilo insegnante.");
+            throw new IllegalStateException(Messages.text("backend.caricamento.immagini.disabilitato.nel.profilo.insegnante"));
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(questionImageStorageService.store(file, teacher));
     }
@@ -181,7 +182,7 @@ public class QuizApiController {
             @RequestParam(value = "file", required = false) MultipartFile file) {
         val currentTeacher = teacherAuthenticationService.getCurrentTeacher();
         if (!currentTeacher.isAiEnabled()) {
-            throw new IllegalStateException("Generazione AI disabilitata per questo insegnante.");
+            throw new IllegalStateException(Messages.text("backend.generazione.ai.disabilitata.per.questo.insegnante"));
         }
         request.setIncludeAiImages(currentTeacher.isImageUploadEnabled() && Boolean.TRUE.equals(request.getIncludeAiImages()));
         request.setImageSearchMode(currentTeacher.getImageSearchMode());
