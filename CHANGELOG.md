@@ -25,6 +25,7 @@ in **Non rilasciato**.
 ### Corretto
 
 - Legato alla sessione il token CSRF usato per il logout, evitando interferenze con i cookie di altre applicazioni su localhost.
+- Inizializzata la sessione CSRF prima di renderizzare le pagine di accesso e registrazione, anche dopo il logout.
 
 ## [1.4.1] - 2026-12-13
 
