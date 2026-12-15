@@ -26,10 +26,10 @@
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
-<nav th:replace="~{fragments/i18n :: languages}"></nav>
 
 <div class="topbar" th:fragment="playerTopbar" style="position:sticky;top:0;z-index:10;">
     <span class="topbar-title" th:text="${(publicQuiz == null ? #messages.msg('ui.student.area') : #messages.msg('ui.anonymous.player'))}">🎒 Area Studente</span>
+    <nav th:replace="~{fragments/i18n :: languages}"></nav>
     <div class="topbar-actions" th:if="${publicQuiz == null}">
         <a th:if="${publicQuiz == null}" th:href="@{/student/badges}" class="topbar-back"><th:block th:text="#{ui.badges.mine.link}">🏅 I miei badge</th:block></a>
         <span class="topbar-badge" th:text="${studentName}">Studente</span>

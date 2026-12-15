@@ -28,10 +28,10 @@
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
-<nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div class="screen active">
     <div class="topbar">
         <span class="topbar-title"><th:block th:text="#{ui.system.heading}">🛠️ System</th:block></span>
+        <nav th:replace="~{fragments/i18n :: languages}"></nav>
         <a th:href="@{/teacher}" class="topbar-back"><th:block th:text="#{ui.nav.dashboard}">← Dashboard</th:block></a>
         <span class="topbar-badge" sec:authentication="name">admin</span>
         <form th:action="@{/teacher/logout}" method="post" class="topbar-inline-form">

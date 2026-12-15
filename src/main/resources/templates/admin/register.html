@@ -27,7 +27,9 @@
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
-<nav th:replace="~{fragments/i18n :: languages}"></nav>
+<div class="topbar">
+    <nav th:replace="~{fragments/i18n :: languages}"></nav>
+</div>
 <div class="login-screen">
     <div class="login-card">
         <h1 class="login-title"><th:block th:text="#{ui.brand.rabbit}">🐰 Alice's Simple Quiz</th:block>&nbsp;Maker</h1>

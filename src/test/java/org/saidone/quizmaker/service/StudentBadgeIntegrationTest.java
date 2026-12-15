@@ -194,6 +194,23 @@ class StudentBadgeIntegrationTest {
                 .andExpect(content().string(containsString("Accesso studenti")));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"la", "el", "ar"})
+    void dashboardAcceptsAdditionalLanguagesFromUrl(String language) throws Exception {
+        val account = user(teacher.getUsername()).roles("TEACHER");
+        val page = mvc.perform(get("/teacher").param("lang", language).with(account))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("interfaceLanguage", language))
+                .andExpect(model().attribute("interfaceDirection", "ar".equals(language) ? "rtl" : "ltr"))
+                .andExpect(content().string(containsString("/teacher?lang=it")))
+                .andExpect(content().string(containsString("/teacher?lang=en"))).andReturn();
+        val cookie = page.getResponse().getCookie("quizmaker-language");
+        assertThat(cookie).isNotNull();
+        mvc.perform(get("/teacher").with(account).cookie(cookie))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("interfaceLanguage", language));
+    }
+
     @Test
     void unsupportedLanguagesFallBackWithoutBreakingThePage() throws Exception {
         mvc.perform(get("/student/login?lang=de").with(anonymous()).header("Accept-Language", "de"))

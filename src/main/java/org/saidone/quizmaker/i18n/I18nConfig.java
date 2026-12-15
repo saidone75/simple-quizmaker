@@ -78,7 +78,7 @@ public class I18nConfig implements WebMvcConfigurer {
         val locales = request.getLocales();
         while (locales.hasMoreElements()) {
             val language = locales.nextElement().getLanguage();
-            if (Messages.isSupported(language)) return Locale.forLanguageTag(language);
+            if ("it".equals(language) || "en".equals(language)) return Locale.forLanguageTag(language);
         }
         return Locale.ITALIAN;
     }

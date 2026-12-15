@@ -233,7 +233,7 @@ Quando aggiorni lo schema del database, avvia con `LIQUIBASE_ENABLED=true`
 
 ## 🌐 Funzionalità web e API
 
-L’interfaccia è disponibile in italiano e inglese. La lingua segue il browser e si può cambiare con i link Italiano/English o `?lang=it|en`; la scelta è conservata in un cookie. I contenuti dei quiz non vengono tradotti.
+L’interfaccia rileva italiano e inglese dal browser. I link Italiano/English sono nella barra superiore. Latino, greco moderno e arabo si selezionano con `?lang=la`, `?lang=el` e `?lang=ar`. La scelta è conservata in un cookie. I contenuti dei quiz non vengono tradotti.
 
 ### Pagine web principali
 
@@ -287,7 +287,7 @@ Consulta [API.md](API.md) per gli endpoint REST di quiz, badge, studenti e log.
 
 ## 🛡️ Sicurezza
 
-- CSRF con cookie token (eccetto H2 console).
+- Token CSRF associato alla sessione (eccetto H2 console).
 - Login insegnante con blocco temporaneo dopo troppi tentativi falliti.
 - Login studente protetto da rate-limit su IP e keyword.
 - Registrazione insegnante rate-limited con integrazione Turnstile (se abilitato).

@@ -72,7 +72,9 @@
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
-<nav th:replace="~{fragments/i18n :: languages}"></nav>
+<div class="topbar">
+    <nav th:replace="~{fragments/i18n :: languages}"></nav>
+</div>
 <div class="screen active" style="display:flex;align-items:center;justify-content:center;">
     <div class="quiz-card" style="max-width:420px;width:92%;text-align:center;">
         <h1 class="login-title" style="margin-bottom:0.5rem;"><th:block th:text="#{ui.brand.short}">Alice's Simple Quiz</th:block>&nbsp;Maker</h1>

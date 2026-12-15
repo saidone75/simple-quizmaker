@@ -3,6 +3,7 @@ package org.saidone.quizmaker.service;
 import ai.djl.repository.zoo.ZooModel;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.RequestDispatcher;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.core.session.SessionRegistry;
 import lombok.val;
 import org.junit.jupiter.api.Test;
@@ -73,8 +74,12 @@ class LoginFlowIntegrationTest {
                             .param("username", teacher.getUsername()).param("password", "test-password"))
                     .andExpect(status().is3xxRedirection()).andReturn();
             val teacherSession = (MockHttpSession) login.getRequest().getSession(false);
-            mvc.perform(get("/teacher").session(teacherSession)).andExpect(status().isOk());
-            mvc.perform(post("/teacher/logout").session(teacherSession).with(csrf()))
+            val teacherPage = mvc.perform(get("/teacher").session(teacherSession))
+                    .andExpect(status().isOk()).andReturn();
+            val teacherCsrf = (CsrfToken) teacherPage.getRequest().getAttribute("_csrf");
+            mvc.perform(post("/teacher/logout").session(teacherSession)).andExpect(status().isForbidden());
+            mvc.perform(post("/teacher/logout").session(teacherSession)
+                            .param(teacherCsrf.getParameterName(), teacherCsrf.getToken()))
                     .andExpect(redirectedUrl("/teacher/login?logout=true"));
             assertThat(teacherSession.isInvalid()).isTrue();
             SecurityContextHolder.clearContext();
@@ -82,11 +87,14 @@ class LoginFlowIntegrationTest {
                     .andExpect(redirectedUrl("/")).andReturn();
             val studentSession = (MockHttpSession) studentLogin.getRequest().getSession(false);
             mvc.perform(get("/").session(studentSession)).andExpect(status().isOk()).andExpect(view().name("student"));
-            mvc.perform(get("/student/badges").session(studentSession)).andExpect(status().isOk());
+            val badgesPage = mvc.perform(get("/student/badges").session(studentSession))
+                    .andExpect(status().isOk()).andReturn();
+            val studentCsrf = (CsrfToken) badgesPage.getRequest().getAttribute("_csrf");
             assertThat(studentSession.getAttribute("SPRING_SECURITY_CONTEXT")).isNull();
             val registry = context.getBean(SessionRegistry.class);
             assertThat(registry.getSessionInformation(studentSession.getId())).isNull();
-            mvc.perform(post("/student/logout").session(studentSession).with(csrf()))
+            mvc.perform(post("/student/logout").session(studentSession)
+                            .param(studentCsrf.getParameterName(), studentCsrf.getToken()))
                     .andExpect(redirectedUrl("/student/login"));
             mvc.perform(get("/").session(studentSession)).andExpect(status().isOk()).andExpect(view().name("student-login"));
         } finally {
