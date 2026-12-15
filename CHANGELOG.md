@@ -13,6 +13,7 @@ in **Non rilasciato**.
 
 ### Aggiunto
 
+- Cataloghi completi di traduzione per latino, greco moderno e arabo. Le tre lingue non sono ancora disponibili nel selettore.
 - Interfaccia in italiano e inglese, con rilevamento della lingua del browser, selettore e preferenza salvata in un cookie. Tradotti pagine, player, messaggi JavaScript e del server; i contenuti dei quiz restano invariati.
 
 ### Modificato
