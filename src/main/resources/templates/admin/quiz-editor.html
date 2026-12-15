@@ -29,12 +29,12 @@
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
-<nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div id="screen-editor" class="screen active screen-admin">
 
     <!-- TOPBAR -->
     <div class="topbar">
         <span class="topbar-title" th:text="${(quiz != null ? #messages.msg('ui.editor.edit.heading') : #messages.msg('ui.editor.new.heading'))}">✏️ Quiz</span>
+        <nav th:replace="~{fragments/i18n :: languages}"></nav>
         <a th:href="@{/teacher}" class="topbar-back"><th:block th:text="#{ui.nav.dashboard}">← Dashboard</th:block></a>
         <span class="topbar-badge" id="q-count-badge"><th:block th:text="#{ui.questions.emptyCount}">0 domande</th:block></span>
         <form th:action="@{/teacher/logout}" method="post" class="topbar-inline-form">

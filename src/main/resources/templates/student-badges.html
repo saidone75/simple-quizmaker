@@ -10,9 +10,9 @@
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
-<nav th:replace="~{fragments/i18n :: languages}"></nav>
 <header class="topbar">
     <span class="topbar-title"><th:block th:text="#{ui.badges.heading}">🏅 La raccolta dei badge</th:block></span>
+    <nav th:replace="~{fragments/i18n :: languages}"></nav>
     <div class="topbar-actions">
         <a class="topbar-back" th:href="${teacherView} ? @{/teacher/students} : @{/}"
            th:text="${(teacherView) ? #messages.msg('ui.nav.students') : #messages.msg('ui.nav.quizzes')}">← Torna ai quiz</a>

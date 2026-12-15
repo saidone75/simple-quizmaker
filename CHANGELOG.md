@@ -13,12 +13,19 @@ in **Non rilasciato**.
 
 ### Aggiunto
 
-- Cataloghi completi di traduzione per latino, greco moderno e arabo. Le tre lingue non sono ancora disponibili nel selettore.
+- Cataloghi completi di traduzione per latino, greco moderno e arabo. Selezionabili tramite URL con `?lang=la`, `?lang=el` e `?lang=ar`.
 - Interfaccia in italiano e inglese, con rilevamento della lingua del browser, selettore e preferenza salvata in un cookie. Tradotti pagine, player, messaggi JavaScript e del server; i contenuti dei quiz restano invariati.
 
 ### Modificato
 
+- Spostato nella barra superiore il selettore Italiano/English.
+
 - Uniformate le chiavi dei messaggi i18n con nomi brevi e semantici, mantenendo invariati i testi.
+
+### Corretto
+
+- Legato alla sessione il token CSRF usato per il logout, evitando interferenze con i cookie di altre applicazioni su localhost.
+- Inizializzata la sessione CSRF prima di renderizzare le pagine di accesso e registrazione, anche dopo il logout.
 
 ## [1.4.1] - 2026-12-13
 

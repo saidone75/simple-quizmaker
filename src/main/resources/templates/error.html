@@ -26,7 +26,9 @@
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
-<nav th:replace="~{fragments/i18n :: languages}"></nav>
+<div class="topbar">
+    <nav th:replace="~{fragments/i18n :: languages}"></nav>
+</div>
 <div class="login-screen">
     <div class="login-card error-card">
         <div class="error-emoji" aria-hidden="true"

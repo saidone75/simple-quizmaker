@@ -19,6 +19,8 @@
 <!DOCTYPE html>
 <html lang="it" xmlns:th="http://www.thymeleaf.org" th:lang="${interfaceLanguage}" th:dir="${interfaceDirection}">
 <head>
+    <!-- Resolve the session CSRF token before Thymeleaf streams the page. -->
+    <meta name="quizmaker-csrf-token" th:content="${_csrf.token}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="#{page.register.title}">Registrazione Insegnante — Alice's Simple Quiz&nbsp;Maker</title>
@@ -27,7 +29,9 @@
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
-<nav th:replace="~{fragments/i18n :: languages}"></nav>
+<div class="topbar">
+    <nav th:replace="~{fragments/i18n :: languages}"></nav>
+</div>
 <div class="login-screen">
     <div class="login-card">
         <h1 class="login-title"><th:block th:text="#{ui.brand.rabbit}">🐰 Alice's Simple Quiz</th:block>&nbsp;Maker</h1>

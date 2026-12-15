@@ -64,7 +64,9 @@
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
-<nav th:replace="~{fragments/i18n :: languages}"></nav>
+<div class="topbar">
+    <nav th:replace="~{fragments/i18n :: languages}"></nav>
+</div>
 <main class="teacher-body discover-body" id="discover">
     <article class="about-card discover-card">
         <header class="discover-intro">

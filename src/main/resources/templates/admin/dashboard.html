@@ -28,10 +28,10 @@
     <th:block th:replace="~{fragments/i18n :: scripts}"></th:block>
 </head>
 <body>
-<nav th:replace="~{fragments/i18n :: languages}"></nav>
 <div id="screen-admin" class="screen active screen-admin">
     <div class="topbar">
         <span class="topbar-title"><th:block th:text="#{ui.brand.rabbit}">🐰 Alice's Simple Quiz</th:block>&nbsp;Maker</span>
+        <nav th:replace="~{fragments/i18n :: languages}"></nav>
         <div class="topbar-actions">
             <span class="topbar-badge" sec:authentication="name">admin</span>
             <form th:action="@{/teacher/logout}" method="post" class="topbar-inline-form">
