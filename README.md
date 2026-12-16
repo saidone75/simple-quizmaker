@@ -15,12 +15,8 @@ Applicazione web per creare, pubblicare e somministrare quiz scolastici diverten
 - [Perché usarlo](#-perché-usarlo)
 - [Caratteristiche principali](#-caratteristiche-principali)
 - [Stack tecnologico](#-stack-tecnologico)
-- [Prerequisiti](#-prerequisiti)
 - [Avvio rapido](#-avvio-rapido)
 - [Build e test](#-build-e-test)
-- [Credenziali iniziali](#-credenziali-iniziali)
-- [Profili runtime](#-profili-runtime)
-- [Variabili d'ambiente principali](#️-variabili-dambiente-principali)
 - [Funzionalità web e API](#-funzionalità-web-e-api)
 - [Sicurezza](#️-sicurezza)
 - [Database e migration](#️-database-e-migration)
@@ -63,52 +59,23 @@ Alice's Simple Quiz Maker è pensato per chi desidera:
 - DJL (Deep Java Library) + Hugging Face Tokenizers
 - Motore locale PyTorch CPU (nessun servizio esterno richiesto per ricerca semantica)
 
-## ✅ Prerequisiti
-
-Per avvio locale:
-
-- JDK 25
-- Maven 3.9+
-
-Per avvio Docker:
-
-- Docker
-- Docker Compose
-
 ## 🚀 Avvio rapido
 
-### 1) Locale (profilo `dev`)
-
-```bash
-mvn spring-boot:run
-```
-
-Con profilo esplicito:
+In locale, con JDK 25 e Maven 3.9+, esegui dalla radice del progetto:
 
 ```bash
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-Script alternativi:
-
-- Avvio locale: `run.sh` (Linux/macOS) oppure `run.bat` (Windows)
-- Avvio Docker: `quizmaker.sh` (Linux/macOS) oppure `quizmaker.bat` (Windows)
-
-### 2) Docker (profilo `docker`)
+In alternativa, con Docker Compose:
 
 ```bash
 docker compose -f docker/docker-compose.yml up --build
 ```
 
-### Link utili in locale
+Apri [localhost:8080](http://localhost:8080). Per il login insegnante in questi ambienti puoi usare `admin` / `changeme`.
 
-- App: http://localhost:8080
-- Login insegnante: http://localhost:8080/teacher/login
-- Registrazione insegnante: http://localhost:8080/teacher/register
-- Console H2 (dev): http://localhost:8080/h2-console
-- JDBC URL H2: `jdbc:h2:mem:quizmakerdb`
-- User H2: `sa`
-- Password H2: *(vuota)*
+Per installazione in produzione, migrazioni e configurazione, consulta la [guida all’installazione](docs/INSTALLAZIONE.md).
 
 ## 🏗️ Build e test
 
@@ -150,86 +117,6 @@ Richiede Babashka, `curl` e, per l'avvio automatico, Maven e Java 25.
 Il test usa sessioni separate per insegnante e studente, verifica la presenza del quiz pubblicato,
 il punteggio e il blocco dopo la consegna, e rimuove il quiz e lo studente creati anche in caso di errore.
 Per un'app già avviata, impostare credenziali valide: non vengono registrati nuovi insegnanti.
-
-## 🔐 Credenziali iniziali
-
-L'app crea un utente amministratore di default via configurazione:
-
-| Username | Password   |
-|----------|------------|
-| `admin`  | `changeme` |
-
-⚠️ In produzione cambia subito la password.
-
-Variabili d'ambiente correlate:
-
-```bash
-export ADMIN_USERNAME=admin
-export ADMIN_PASSWORD='$2a$12$...'
-```
-
-> `ADMIN_PASSWORD` può essere una password in chiaro o un hash bcrypt (anche con prefisso `{bcrypt}`).
-
-## 🎭 Profili runtime
-
-### `dev`
-
-- DB H2 in-memory
-- Console H2 attiva
-- Turnstile attivo di default con chiavi test
-
-### `prod`
-
-- DB SQLite (`jdbc:sqlite:./data/quizmaker.db` di default)
-- Cookie sessione con `Secure=true` e `SameSite=Strict`
-- Backup DB abilitato di default
-
-Esempio avvio produzione:
-
-```bash
-export PROD_SQLITE_DB_URL=jdbc:sqlite:/opt/quizmaker/data/quizmaker.db
-export ADMIN_USERNAME=admin
-export ADMIN_PASSWORD='$2a$12$...'
-
-java -jar target/quizmaker-*.jar --spring.profiles.active=prod
-```
-
-Quando aggiorni lo schema del database, avvia con `LIQUIBASE_ENABLED=true`
-(nel profilo `prod` Liquibase è disabilitato di default).
-
-### `docker`
-
-- DB H2 in-memory
-- Profilo dedicato per container (`SPRING_PROFILES_ACTIVE=docker`)
-
-## ⚙️ Variabili d'ambiente principali
-
-| Variabile                            | Default                                           | Descrizione                                   |
-|--------------------------------------|---------------------------------------------------|-----------------------------------------------|
-| `ADMIN_USERNAME`                     | `admin`                                           | Username amministratore iniziale              |
-| `ADMIN_PASSWORD`                     | `changeme`                                        | Password amministratore iniziale              |
-| `PROD_SQLITE_DB_URL`                 | `jdbc:sqlite:./data/quizmaker.db`                 | Path DB SQLite in produzione                  |
-| `OPENAI_API_KEY`                     | vuota                                             | API key OpenAI                                |
-| `OPENAI_MODEL`                       | `gpt-6-luna`                                    | Modello per generazione quiz                  |
-| `AI_EMBEDDING_MODEL_URL`             | `djl://.../all-MiniLM-L6-v2` | Modello locale per embedding                  |
-| `AI_GENERATION_MAX_QUESTIONS`        | `20`                                              | Numero massimo domande generate               |
-| `AI_GENERATION_MAX_ATTACHMENT_CHARS` | `60000`                                           | Max caratteri estratti da allegato (lettura interrotta al limite)            |
-| `AI_EXTRACTION_MAX_PDF_PAGES` | `2000` | Pagine PDF massime da elaborare durante l’estrazione |
-| `AI_EXTRACTION_MAX_DOCX_XML_BYTES` | `67108864` (64 MB) | XML DOCX decompresso massimo letto; immagini e altri allegati interni esclusi |
-| `AI_GENERATION_MAX_ATTEMPTS`         | `2`                                               | Tentativi massimi di generazione/validazione  |
-| `AI_IMAGE_SEARCH_TIMEOUT` | `5m` | Tempo massimo complessivo per le immagini di un quiz; immagini mancanti omesse |
-| `UPLOAD_DIRECTORY`                   | `./upload`                                        | Directory file upload immagini quiz           |
-| `TURNSTILE_ENABLED`                  | `false` (`true` in dev)                           | Abilita CAPTCHA Turnstile                     |
-| `TURNSTILE_SITE_KEY`                 | vuota (o test key in dev)                         | Site key Turnstile                            |
-| `TURNSTILE_SECRET_KEY`               | vuota (o test key in dev)                         | Secret key Turnstile                          |
-| `TURNSTILE_VERIFY_URL`               | endpoint Cloudflare                               | URL verifica Turnstile                        |
-| `DB_BACKUP_ENABLED`                  | `false` (`true` in prod)                          | Abilita job backup SQLite                     |
-| `DB_BACKUP_CRON`                     | `0 0 2 * * *`                                     | Pianificazione backup                         |
-| `DB_BACKUP_DIRECTORY`                | `./backups`                                       | Directory output backup                       |
-| `DB_BACKUP_RETENTION_COUNT`          | `30`                                              | Numero backup mantenuti                       |
-| `IMAGE_CLEANUP_ENABLED`              | `true`                                            | Abilita job pulizia immagini non referenziate |
-| `IMAGE_CLEANUP_CRON`                 | `0 0 3 * * *`                                     | Pianificazione pulizia immagini               |
-| `SESSION_COOKIE_SECURE`              | `true` (prod)                                     | Cookie di sessione solo HTTPS                 |
 
 ## 🌐 Funzionalità web e API
 
