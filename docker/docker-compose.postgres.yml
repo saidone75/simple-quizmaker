@@ -1,0 +1,39 @@
+name: quizmaker-postgres
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: quizmaker
+      POSTGRES_USER: quizmaker
+      POSTGRES_PASSWORD: ${QM_POSTGRES_PASSWORD:-quizmaker}
+    ports:
+      - "127.0.0.1:${QM_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "quizmaker", "-d", "quizmaker"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  quizmaker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${QM_HTTP_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker,postgres
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/quizmaker?stringtype=unspecified
+      SPRING_DATASOURCE_PASSWORD: ${QM_POSTGRES_PASSWORD:-quizmaker}
+      UPLOAD_DIRECTORY: /home/spring/upload
+    volumes:
+      - quizmaker-upload:/home/spring/upload
+
+volumes:
+  postgres-data:
+  quizmaker-upload:

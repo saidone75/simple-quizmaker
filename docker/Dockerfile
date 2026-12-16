@@ -28,6 +28,7 @@ ARG GID=1010
 
 RUN groupadd --gid ${GID} spring && useradd --uid ${UID} --gid spring --shell /usr/sbin/nologin --create-home spring
 USER spring:spring
+RUN mkdir -p /home/spring/upload
 
 ARG JAR_FILE=/application/target/quizmaker*.jar
 COPY --from=builder ${JAR_FILE} app.jar

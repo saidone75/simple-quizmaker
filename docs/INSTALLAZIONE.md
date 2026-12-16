@@ -93,17 +93,19 @@ Mantieni la configurazione di `PROD_SQLITE_DB_URL` negli avvii successivi. Il pe
 
 ## Usare PostgreSQL o un altro database
 
-**PostgreSQL è una configurazione sperimentale.** Le migrazioni definiscono colonne native `UUID` e `TIMESTAMP`, mentre alcune entità inviano identificativi e date come stringhe. Questo disallineamento può causare errori nelle query e nei salvataggi. La configurazione qui sotto è un punto di partenza per le prove e richiede una verifica dei mapping su PostgreSQL prima dell’uso in produzione.
+### Ambiente Docker locale
 
-Il JAR standard include il driver SQLite. Per PostgreSQL compila un JAR personalizzato aggiungendo questa dipendenza alla sezione `<dependencies>` del `pom.xml`. La versione è gestita dal parent Spring Boot del progetto.
+Esegui `./run-docker.sh` su Linux/macOS o `.\run-docker.bat` su Windows per avviare Quiz Maker e PostgreSQL. L’app risponde su `http://localhost:8080`. Usa `noqm` come argomento per lasciare acceso solo PostgreSQL, anche se Quiz Maker era già in esecuzione nel compose. Dal progetto puoi quindi avviare l’app sul computer con:
 
-```xml
-<dependency>
-    <groupId>org.postgresql</groupId>
-    <artifactId>postgresql</artifactId>
-    <scope>runtime</scope>
-</dependency>
+```bash
+mvn spring-boot:run "-Dspring-boot.run.profiles=dev,postgres"
 ```
+
+Per impostazione predefinita PostgreSQL risponde su `127.0.0.1:5432` con database, utente e password `quizmaker`. `QM_POSTGRES_PORT` e `QM_POSTGRES_PASSWORD` vanno impostate con gli stessi valori per Docker e per l’avvio locale. `QM_HTTP_PORT` cambia la porta pubblicata dal container dell’app. L’argomento `logs` segue i log e `stop` arresta l’ambiente conservando i volumi.
+
+Il profilo `postgres` include il driver JDBC nel JAR e usa `stringtype=unspecified` nell’URL predefinito. Il parametro permette a PostgreSQL di ricavare il tipo delle colonne UUID e timestamp quando i valori sono inviati come stringhe.
+
+### Collegamento a un server PostgreSQL
 
 Da una sessione `psql` aperta con un amministratore PostgreSQL, crea un utente dedicato e un database vuoto:
 
@@ -117,7 +119,7 @@ Compila con `mvn -Pprod -DskipTests -Dlicense.skip=true clean package` e copia i
 
 | Variabile | Valore di esempio |
 | --- | --- |
-| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://localhost:5432/quizmaker` |
+| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://localhost:5432/quizmaker?stringtype=unspecified` |
 | `SPRING_DATASOURCE_DRIVER_CLASS_NAME` | `org.postgresql.Driver` |
 | `SPRING_DATASOURCE_USERNAME` | `quizmaker` |
 | `SPRING_DATASOURCE_PASSWORD` | Password del ruolo PostgreSQL |

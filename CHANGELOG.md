@@ -13,6 +13,8 @@ in **Non rilasciato**.
 
 ### Aggiunto
 
+- Ambiente Docker locale con PostgreSQL e opzione `noqm` per eseguire Quiz Maker sul computer.
+
 - Cataloghi completi di traduzione per latino, greco moderno e arabo. Selezionabili tramite URL con `?lang=la`, `?lang=el` e `?lang=ar`.
 - Interfaccia in italiano e inglese, con rilevamento della lingua del browser, selettore e preferenza salvata in un cookie. Tradotti pagine, player, messaggi JavaScript e del server; i contenuti dei quiz restano invariati.
 
