@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    # Let PostgreSQL infer UUID and timestamp types from parameters bound as strings.
+    url: ${QM_POSTGRES_URL:jdbc:postgresql://localhost:${QM_POSTGRES_PORT:5432}/quizmaker?stringtype=unspecified}
+    driver-class-name: org.postgresql.Driver
+    username: ${QM_POSTGRES_USER:quizmaker}
+    password: ${QM_POSTGRES_PASSWORD:quizmaker}
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+  h2:
+    console:
+      enabled: false
+
+app:
+  db-backup:
+    enabled: false

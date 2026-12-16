@@ -135,6 +135,13 @@
             <scope>compile</scope>
         </dependency>
 
+        <!-- PostgreSQL (optional runtime profile) -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- SQLite (prod) -->
         <dependency>
             <groupId>org.xerial</groupId>
