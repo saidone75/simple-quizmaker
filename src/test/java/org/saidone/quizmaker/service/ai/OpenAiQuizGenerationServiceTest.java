@@ -92,7 +92,7 @@ class OpenAiQuizGenerationServiceTest {
     }
 
     @Test
-    void shouldResolveImageUrlFromEnglishKeywords() throws Exception {
+    void shouldResolveImageUrlFromEnglishKeywords() {
         val wikimediaImageSearchService = mock(WikimediaImageSearchService.class);
         when(wikimediaImageSearchService.searchImage(any(), any())).thenReturn("https://upload.wikimedia.org/example.jpg");
         val service = createService(null, null, wikimediaImageSearchService);
@@ -114,7 +114,7 @@ class OpenAiQuizGenerationServiceTest {
     }
 
     @Test
-    void shouldTrimLeadingAndTrailingSpacesFromImageKeywords() throws Exception {
+    void shouldTrimLeadingAndTrailingSpacesFromImageKeywords() {
         val wikimediaImageSearchService = mock(WikimediaImageSearchService.class);
         when(wikimediaImageSearchService.searchImage(any(), any())).thenReturn("https://upload.wikimedia.org/example.jpg");
         val service = createService(null, null, wikimediaImageSearchService);
@@ -135,7 +135,7 @@ class OpenAiQuizGenerationServiceTest {
     }
 
     @Test
-    void shouldKeepKeywordOrderAndHandleSemicolonOrNumberedSeparators() throws Exception {
+    void shouldKeepKeywordOrderAndHandleSemicolonOrNumberedSeparators() {
         val wikimediaImageSearchService = mock(WikimediaImageSearchService.class);
         when(wikimediaImageSearchService.searchImage(any(), any())).thenReturn("https://upload.wikimedia.org/example.jpg");
         val service = createService(null, null, wikimediaImageSearchService);
@@ -215,13 +215,13 @@ class OpenAiQuizGenerationServiceTest {
         val release = new CountDownLatch(1);
         val finished = new CountDownLatch(1);
         val interrupted = new CountDownLatch(1);
-        when(imageSearch.searchImage(any(), any())).thenAnswer(invocation -> {
+        when(imageSearch.searchImage(any(), any())).thenAnswer(_ -> {
             try {
                 // Simulate an HTTP/native operation that cannot stop immediately.
                 while (release.getCount() > 0) {
                     try {
                         release.await();
-                    } catch (InterruptedException e) {
+                    } catch (InterruptedException _) {
                         interrupted.countDown();
                     }
                 }
@@ -262,7 +262,7 @@ class OpenAiQuizGenerationServiceTest {
                     started.countDown();
                     try {
                         release.await();
-                    } catch (InterruptedException e) {
+                    } catch (InterruptedException _) {
                         Thread.currentThread().interrupt();
                     }
                 });
@@ -288,7 +288,7 @@ class OpenAiQuizGenerationServiceTest {
         val release = new CountDownLatch(1);
         val active = new AtomicInteger();
         val peak = new AtomicInteger();
-        when(imageSearch.searchImage(any(), any())).thenAnswer(invocation -> {
+        when(imageSearch.searchImage(any(), any())).thenAnswer(_ -> {
             peak.accumulateAndGet(active.incrementAndGet(), Math::max);
             started.countDown();
             try {

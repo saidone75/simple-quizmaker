@@ -150,10 +150,10 @@ public class OpenAiQuizGenerationService implements QuizGenerationService {
         if (quiz == null || quiz.getQuestions() == null) {
             return;
         }
-        val tasks = new ArrayList<PendingImage>();
+        val questions = quiz.getQuestions();
         // Only this request thread updates the DTO. Cancelled HTTP/native work
         // may finish late, but must never modify an already returned quiz.
-        for (val question : quiz.getQuestions()) {
+        for (val question : questions) {
             if (question == null) continue;
             question.setImageUrl(Strings.EMPTY);
             if (!includeAiImages) question.setImageKeywords(Strings.EMPTY);
@@ -161,8 +161,14 @@ public class OpenAiQuizGenerationService implements QuizGenerationService {
         if (!includeAiImages) return;
 
         val deadline = System.nanoTime() + imageSearchTimeout.toNanos();
+        val tasks = submitImageSearches(questions, imageSearchMode);
+        resolveImageSearches(tasks, deadline);
+    }
+
+    private List<PendingImage> submitImageSearches(List<QuestionDto> questions, String imageSearchMode) {
+        val tasks = new ArrayList<PendingImage>();
         try {
-            for (val question : quiz.getQuestions()) {
+            for (val question : questions) {
                 if (question == null || !StringUtils.hasText(question.getImageKeywords())) continue;
                 val keywords = parseImageKeywords(question.getImageKeywords());
                 if (keywords.length == 0) continue;
@@ -175,7 +181,10 @@ public class OpenAiQuizGenerationService implements QuizGenerationService {
             // Keep accepted work; remaining questions simply have no image.
             log.warn("Coda ricerche Wikimedia satura: alcune immagini saranno omesse.");
         }
+        return tasks;
+    }
 
+    private void resolveImageSearches(List<PendingImage> tasks, long deadline) {
         try {
             for (val pending : tasks) {
                 val remaining = deadline - System.nanoTime();
