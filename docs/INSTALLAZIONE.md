@@ -95,13 +95,26 @@ Mantieni la configurazione di `PROD_SQLITE_DB_URL` negli avvii successivi. Il pe
 
 ### Ambiente Docker locale
 
-Esegui `./run-docker.sh` su Linux/macOS o `.\run-docker.bat` su Windows per avviare Quiz Maker e PostgreSQL. L’app risponde su `http://localhost:8080`. Usa `noqm` come argomento per lasciare acceso solo PostgreSQL, anche se Quiz Maker era già in esecuzione nel compose. Dal progetto puoi quindi avviare l’app sul computer con:
+Esegui `./run-docker.sh start` su Linux/macOS o `.\run-docker.bat start` su Windows per avviare Quiz Maker e PostgreSQL. L’app risponde su `http://localhost:8080`. Usa `noqm` come argomento per lasciare acceso solo PostgreSQL, anche se Quiz Maker era già in esecuzione nel compose. Dal progetto puoi quindi avviare l’app sul computer con:
 
 ```bash
 mvn spring-boot:run "-Dspring-boot.run.profiles=dev,postgres"
 ```
 
-Per impostazione predefinita PostgreSQL risponde su `127.0.0.1:5432` con database, utente e password `quizmaker`. `QM_POSTGRES_PORT` e `QM_POSTGRES_PASSWORD` vanno impostate con gli stessi valori per Docker e per l’avvio locale. `QM_HTTP_PORT` cambia la porta pubblicata dal container dell’app. L’argomento `logs` segue i log e `stop` arresta l’ambiente conservando i volumi.
+Per impostazione predefinita PostgreSQL risponde su `127.0.0.1:5432` con database, utente e password `quizmaker`. `QM_POSTGRES_PORT` e `QM_POSTGRES_PASSWORD` vanno impostate con gli stessi valori per Docker e per l’avvio locale. `QM_HTTP_PORT` cambia la porta pubblicata dal container dell’app. Entrambi gli script accettano questi comandi:
+
+| Comando | Effetto |
+| --- | --- |
+| `build` | Costruisce l’immagine di Quiz Maker. |
+| `start [noqm]` | Avvia l’ambiente e segue i log. |
+| `build_start [noqm]` | Arresta l’ambiente e lo ricrea, poi segue i log. |
+| `stop` | Arresta l’ambiente conservando i volumi. |
+| `purge` | Arresta l’ambiente ed elimina i volumi del database e degli upload. |
+| `tail` | Segue i log. |
+| `on` | Avvia solo Quiz Maker. PostgreSQL deve essere già pronto. |
+| `off` | Ferma solo Quiz Maker, lasciando attivo PostgreSQL. |
+
+Senza argomenti, lo script mostra la guida. La scorciatoia `noqm` avvia solo PostgreSQL in background. `logs` è un alias di `tail`.
 
 Il profilo `postgres` include il driver JDBC nel JAR e usa `stringtype=unspecified` nell’URL predefinito. Il parametro permette a PostgreSQL di ricavare il tipo delle colonne UUID e timestamp quando i valori sono inviati come stringhe.
 
