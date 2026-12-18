@@ -62,7 +62,7 @@ public class StudentSessionAuthenticationFilter extends OncePerRequestFilter {
                             studentAuth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                             context.setAuthentication(studentAuth);
                         });
-                    } catch (IllegalArgumentException ignored) {
+                    } catch (IllegalArgumentException _) {
                         session.removeAttribute(StudentSessionService.STUDENT_ID_SESSION_KEY);
                     }
                 }
