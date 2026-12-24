@@ -71,14 +71,7 @@ public final class StudentBadgeEvaluator {
                 previousDay = day;
                 bestStreak = Math.max(bestStreak, streak);
             }
-            for (val definition : QuizBadgeDefinition.normalize(attempt.getQuizBadges())) {
-                if ((long) attempt.getScore() * 100 >= (long) attempt.getTotalQuestions() * definition.minimumPercentage()) {
-                    val key = String.format("QUIZ:%s:%s", attempt.getQuizId(), definition.id());
-                    earned.putIfAbsent(key, new StudentBadgeDto.EarnedBadge(key, definition.id(), definition.name(),
-                            definition.emoji(), definition.description(), "Quiz", attempt.getQuizId(),
-                            attempt.getQuizTitle(), attempt.getCompletedAt()));
-                }
-            }
+            awardQuizBadges(earned, attempt);
             for (val rule : ClassBadgeRule.normalize(attempt.getClassBadgeRules())) {
                 val badge = Badge.valueOf(rule.id());
                 if (rule.enabled() && progress(badge, quizzes.size(), days.size()) >= rule.target()) {
@@ -101,6 +94,17 @@ public final class StudentBadgeEvaluator {
                 .toList();
         return new StudentBadgeDto.Collection(student.getId(), student.getFullName(), badges,
                 milestones, quizzes.size(), days.size(), bestStreak);
+    }
+
+    private static void awardQuizBadges(Map<String, StudentBadgeDto.EarnedBadge> earned, StudentQuizAttempt attempt) {
+        for (val definition : QuizBadgeDefinition.normalize(attempt.getQuizBadges())) {
+            if ((long) attempt.getScore() * 100 >= (long) attempt.getTotalQuestions() * definition.minimumPercentage()) {
+                val key = String.format("QUIZ:%s:%s", attempt.getQuizId(), definition.id());
+                earned.putIfAbsent(key, new StudentBadgeDto.EarnedBadge(key, definition.id(), definition.name(),
+                        definition.emoji(), definition.description(), "Quiz", attempt.getQuizId(),
+                        attempt.getQuizTitle(), attempt.getCompletedAt()));
+            }
+        }
     }
 
     private static int progress(Badge badge, int quizzes, int days) {
