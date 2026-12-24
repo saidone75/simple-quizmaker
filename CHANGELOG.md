@@ -20,6 +20,8 @@ in **Non rilasciato**.
 
 ### Modificato
 
+- Distinto lo stato dell’accesso anonimo nella dashboard con sfondi diversi per l’icona e testo accessibile.
+
 - Spostato nella barra superiore il selettore Italiano/English.
 
 - Uniformate le chiavi dei messaggi i18n con nomi brevi e semantici, mantenendo invariati i testi.

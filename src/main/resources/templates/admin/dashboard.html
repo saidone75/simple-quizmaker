@@ -100,10 +100,12 @@
                     </div>
                 </div>
                 <div class="manage-card-actions">
-                    <a th:if="${teacherPublicQuizzesEnabled}" class="btn-icon-action btn-retry-home"
+                    <a th:if="${teacherPublicQuizzesEnabled}" class="btn-icon-action"
+                       th:classappend="${quiz.publicAccess == true ? 'btn-teacher' : 'btn-retry-home'}"
                        th:href="@{/teacher/quiz/{id}/public(id=${quiz.id})}"
                        title="Accesso anonimo"
-                       aria-label="Configura accesso anonimo" th:title="#{ui.anonymous.title}" th:aria-label="#{ui.anonymous.configure}">🥷</a>
+                       aria-label="Configura accesso anonimo" th:with="accessLabel=${quiz.publicAccess == true ? #messages.msg('ui.anonymous.active') : #messages.msg('ui.anonymous.inactive')}"
+                       th:title="${accessLabel}" th:aria-label="${accessLabel}">🥷</a>
                     <label class="btn-icon-action btn-publish-toggle"
                            th:for="${'publish-toggle-' + quiz.id}"
                            th:aria-label="${((quiz.published ? #messages.msg('ui.quiz.hideLabel') : #messages.msg('ui.quiz.publishTarget')) + quiz.title)}"
