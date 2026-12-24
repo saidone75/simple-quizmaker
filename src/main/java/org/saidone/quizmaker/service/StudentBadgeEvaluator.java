@@ -111,9 +111,13 @@ public final class StudentBadgeEvaluator {
     }
 
     private static String description(Badge badge, int target) {
-        return badge.category.equals("journey")
-                ? Messages.text(target == 1 ? "badge.quiz.one" : "badge.quiz.many", target)
-                : Messages.text(target == 1 ? "badge.day.one" : "badge.day.many", target);
+        final String messageKey;
+        if (badge.category.equals("journey")) {
+            messageKey = target == 1 ? "badge.quiz.one" : "badge.quiz.many";
+        } else {
+            messageKey = target == 1 ? "badge.day.one" : "badge.day.many";
+        }
+        return Messages.text(messageKey, target);
     }
 
     private static void award(Map<String, StudentBadgeDto.EarnedBadge> earned, Badge badge, int target,

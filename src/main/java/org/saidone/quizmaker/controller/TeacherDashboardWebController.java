@@ -204,11 +204,15 @@ public class TeacherDashboardWebController {
 
         val difficultQuestionsData = buildDifficultQuestions(quizId, currentResults, quizzesById);
         val difficultQuestions = difficultQuestionsData.questions();
-        val difficultQuestionsMessage = difficultQuestions.isEmpty()
-                ? (difficultQuestionsData.hasAttempts()
-                ? Messages.text("backend.analytics.allCorrect")
-                : Messages.text("backend.analytics.noData"))
-                : "";
+        final String difficultQuestionsMessage;
+        if (difficultQuestions.isEmpty()) {
+            val messageKey = difficultQuestionsData.hasAttempts()
+                    ? "backend.analytics.allCorrect"
+                    : "backend.analytics.noData";
+            difficultQuestionsMessage = Messages.text(messageKey);
+        } else {
+            difficultQuestionsMessage = "";
+        }
 
         return new QuizResultAnalytics(
                 String.format(Locale.ROOT, Messages.text("backend.analytics.average"), averageScore, totalQuestions),
