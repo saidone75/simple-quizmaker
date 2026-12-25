@@ -212,6 +212,18 @@ class StudentBadgeIntegrationTest {
     }
 
     @Test
+    void discoverRendersLocalizedStructuredData() throws Exception {
+        val page = mvc.perform(get("/discover").param("lang", "en").with(anonymous()))
+                .andExpect(status().isOk()).andReturn();
+        val html = page.getResponse().getContentAsString();
+        val structuredData = java.util.regex.Pattern.compile("<script type=\"application/ld\\+json\">([\\s\\S]*?)</script>").matcher(html);
+        assertThat(structuredData.find()).isTrue();
+        val application = objectMapper.readTree(structuredData.group(1)).path("@graph").path(1);
+        assertThat(application.path("inLanguage").asText()).isEqualTo("en");
+        assertThat(application.path("featureList").size()).isEqualTo(4);
+    }
+
+    @Test
     void unsupportedLanguagesFallBackWithoutBreakingThePage() throws Exception {
         mvc.perform(get("/student/login?lang=de").with(anonymous()).header("Accept-Language", "de"))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("lang=\"it\"")));
@@ -316,8 +328,8 @@ class StudentBadgeIntegrationTest {
         mvc.perform(get("/teacher/quiz/{id}/public", id).with(user(teacher.getUsername()).roles("TEACHER")))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("public-quiz-link")));
         mvc.perform(get("/teacher").with(user(teacher.getUsername()).roles("TEACHER")))
-                .andExpect(status().isOk()).andExpect(content().string(containsString("btn-icon-action btn-retry-home")))
-                .andExpect(content().string(not(containsString("🥷 Accesso anonimo attivo"))));
+                .andExpect(status().isOk()).andExpect(content().string(containsString("btn-icon-action btn-teacher")))
+                .andExpect(content().string(containsString("aria-label=\"Accesso anonimo attivo\">🥷</a>")));
         assertThat(students.count()).isEqualTo(studentCount);
         assertThat(submissions.count()).isEqualTo(submissionCount);
         assertThat(attempts.count()).isEqualTo(attemptCount);
@@ -331,7 +343,8 @@ class StudentBadgeIntegrationTest {
                 .andExpect(status().isOk());
         mvc.perform(get("/play/quizzes/{id}", id).with(anonymous())).andExpect(status().isNotFound());
         mvc.perform(get("/teacher").with(user(teacher.getUsername()).roles("TEACHER")))
-                .andExpect(status().isOk()).andExpect(content().string(containsString("btn-icon-action btn-retry-home")));
+                .andExpect(status().isOk()).andExpect(content().string(containsString("btn-icon-action btn-retry-home")))
+                .andExpect(content().string(containsString("aria-label=\"Accesso anonimo disattivato\">🥷</a>")));
     }
 
     @Test
