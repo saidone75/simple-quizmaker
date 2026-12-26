@@ -149,6 +149,43 @@ function syncOption(qIdx, optIdx, value) {
     currentQuestions[qIdx].options[optIdx] = value;
 }
 
+function renderQuestionImageFields(q, i) {
+    if (!IMAGE_UPLOAD_ENABLED) return '';
+
+    const previewStyle = q.imageUrl ? '' : 'display:none;';
+    const emptyPreviewStyle = q.imageUrl ? 'display:none;' : '';
+    return `
+        <div class="q-row">
+            <label class="q-row-label" for="question-imageUrl-${i}">${QuizI18n.t('js.image.label')}</label>
+            <input id="question-imageUrl-${i}" type="url" class="input-field" placeholder="https://..."
+                   value="${escHtml(q.imageUrl || '')}"
+                   data-action="sync-field"
+                   data-question-index="${i}"
+                   data-field="imageUrl">
+            <div style="display:flex;gap:8px;margin-top:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center;">
+                <input type="file" class="input-field" id="image-file-${i}" accept="image/*" style="display:none">
+                <label for="image-file-${i}" class="btn-add-question" style="width:auto;padding:10px 14px;border-style:solid;">
+                    ${QuizI18n.t('js.image.upload')}
+                </label>
+            </div>
+            <div class="quiz-media-box quiz-media-box-editor" id="qimage-preview-${i}" style="${previewStyle}">
+                <button type="button"
+                        class="qimage-remove-btn"
+                        title="${escHtml(QuizI18n.t('js.image.preview.remove'))}"
+                        aria-label="${escHtml(QuizI18n.t('js.image.preview.removeLabel'))}"
+                        data-action="remove-image-preview"
+                        data-question-index="${i}">✕</button>
+                <img
+                    id="qimage-preview-img-${i}"
+                    class="quiz-media-img"
+                    src="${escHtml(q.imageUrl || '')}"
+                    alt="${escHtml(QuizI18n.t('js.image.preview.alt' , i + 1))}">
+            </div>
+            <div class="correct-hint" id="qimage-preview-empty-${i}" style="${emptyPreviewStyle}" />
+        </div>
+    `;
+}
+
 function renderQuestions() {
     updateBadge();
     const list = document.getElementById('questions-list');
@@ -179,36 +216,7 @@ function renderQuestions() {
                            data-question-index="${i}"
                            data-field="emoji">
                 </div>
-                ${IMAGE_UPLOAD_ENABLED ? `
-                    <div class="q-row">
-                        <label class="q-row-label" for="question-imageUrl-${i}">${QuizI18n.t('js.image.label')}</label>
-                        <input id="question-imageUrl-${i}" type="url" class="input-field" placeholder="https://..."
-                               value="${escHtml(q.imageUrl || '')}"
-                               data-action="sync-field"
-                               data-question-index="${i}"
-                               data-field="imageUrl">
-                        <div style="display:flex;gap:8px;margin-top:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center;">
-                            <input type="file" class="input-field" id="image-file-${i}" accept="image/*" style="display:none">
-                            <label for="image-file-${i}" class="btn-add-question" style="width:auto;padding:10px 14px;border-style:solid;">
-                                ${QuizI18n.t('js.image.upload')}
-                            </label>
-                        </div>
-                        <div class="quiz-media-box quiz-media-box-editor" id="qimage-preview-${i}" style="${q.imageUrl ? '' : 'display:none;'}">
-                            <button type="button"
-                                    class="qimage-remove-btn"
-                                    title="${escHtml(QuizI18n.t('js.image.preview.remove'))}"
-                                    aria-label="${escHtml(QuizI18n.t('js.image.preview.removeLabel'))}"
-                                    data-action="remove-image-preview"
-                                    data-question-index="${i}">✕</button>
-                            <img
-                                id="qimage-preview-img-${i}"
-                                class="quiz-media-img"
-                                src="${escHtml(q.imageUrl || '')}"
-                                alt="${escHtml(QuizI18n.t('js.image.preview.alt' , i + 1))}">
-                        </div>
-                        <div class="correct-hint" id="qimage-preview-empty-${i}" style="${q.imageUrl ? 'display:none;' : ''}" />
-                    </div>
-                ` : ''}
+                ${renderQuestionImageFields(q, i)}
                 <div class="q-row">
                     <div class="q-row-label">${QuizI18n.t('js.answers.help')}</div>
                     <div class="options-editor">
