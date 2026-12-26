@@ -85,11 +85,9 @@ public class DevQuizSubmissionBootstrap {
         Collections.shuffle(students);
         var created = 0;
 
-        for (val student : students) {
-            if (created >= TARGET_SUBMISSIONS) {
-                break;
-            }
-
+        val studentIterator = students.iterator();
+        while (created < TARGET_SUBMISSIONS && studentIterator.hasNext()) {
+            val student = studentIterator.next();
             if (quizSubmissionRepository.findByStudentIdAndQuizId(student.getId(), selectedQuiz.getId()).isPresent()) {
                 continue;
             }
