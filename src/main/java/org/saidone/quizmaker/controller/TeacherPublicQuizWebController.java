@@ -65,7 +65,8 @@ public class TeacherPublicQuizWebController {
                          RedirectAttributes attributes) {
         try {
             quizService.updatePublicAccess(id, enabled, teacherAuthenticationService.getCurrentTeacher());
-            attributes.addFlashAttribute("publicAccessSuccess", enabled ? Messages.text("backend.anonymous.enabled") : Messages.text("backend.anonymous.disabled"));
+            attributes.addFlashAttribute("publicAccessSuccess",
+                    Messages.text(enabled ? "backend.anonymous.enabled" : "backend.anonymous.disabled"));
         } catch (IllegalArgumentException exception) {
             attributes.addFlashAttribute("publicAccessError", exception.getMessage());
         }
